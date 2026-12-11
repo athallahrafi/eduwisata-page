@@ -1,0 +1,50 @@
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:5000/api/v1'
+
+async function fetchPublic(path) {
+  const response = await fetch(`${API_BASE_URL}${path}`)
+  let json
+  try {
+    json = await response.json()
+  } catch {
+    json = null
+  }
+
+  if (!response.ok || json?.error) {
+    throw new Error(json?.error?.message || `Gagal memuat data (${response.status})`)
+  }
+
+  return json?.data
+}
+
+export const publicApi = {
+  getLanding: () => fetchPublic('/public/landing'),
+  getProducts: (params = {}) => {
+    const qs = new URLSearchParams(params).toString()
+    return fetchPublic(`/public/products${qs ? `?${qs}` : ''}`)
+  },
+  getArticles: (params = {}) => {
+    const qs = new URLSearchParams(params).toString()
+    return fetchPublic(`/public/articles${qs ? `?${qs}` : ''}`)
+  },
+}
+
+export const formatRupiah = (amount) => {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(Number(amount) || 0)
+}
+
+export const formatDate = (isoString) => {
+  if (!isoString) return ''
+  const date = new Date(isoString)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
+}
