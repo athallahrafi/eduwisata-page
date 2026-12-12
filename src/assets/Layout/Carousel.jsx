@@ -1,5 +1,6 @@
 import Carousel from 'react-bootstrap/Carousel';
 import '../../App.css';
+
 function NoTransitionExample({ images = [] }) {
   const imageStyle = {
     maxHeight: '40em',
@@ -11,18 +12,13 @@ function NoTransitionExample({ images = [] }) {
     <div className="full-width-carousel">
       <Carousel slide={true}>
         {images.map((item, index) => (
-        <Carousel.Item key={index}>
-          <img
-            className="d-block w-100"
-            style={imageStyle}
-            src={item.url}
-            alt={item.alt}
-          />
-          <Carousel.Caption>
-            <h3>First slide label</h3>
-            <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
-          </Carousel.Caption>
-        </Carousel.Item>
+          <Carousel.Item key={index}>
+            <img className="d-block w-100" style={imageStyle} src={item.url} alt={item.alt} />
+            <Carousel.Caption>
+              <h3>{item.title || 'Eduwisata Belik Ayu'}</h3>
+              <p>{item.description || ''}</p>
+            </Carousel.Caption>
+          </Carousel.Item>
         ))}
       </Carousel>
     </div>

@@ -19,14 +19,20 @@ async function fetchPublic(path) {
 
 export const publicApi = {
   getLanding: () => fetchPublic('/public/landing'),
+  getCategories: (params = {}) => {
+    const qs = new URLSearchParams(params).toString()
+    return fetchPublic(`/public/categories${qs ? `?${qs}` : ''}`)
+  },
   getProducts: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return fetchPublic(`/public/products${qs ? `?${qs}` : ''}`)
   },
+  getProductBySlug: (slug) => fetchPublic(`/public/products/${encodeURIComponent(slug)}`),
   getArticles: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return fetchPublic(`/public/articles${qs ? `?${qs}` : ''}`)
   },
+  getArticleBySlug: (slug) => fetchPublic(`/public/articles/${encodeURIComponent(slug)}`),
 }
 
 export const formatRupiah = (amount) => {
