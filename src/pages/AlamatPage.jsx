@@ -2,10 +2,13 @@ import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
 import ListGroup from 'react-bootstrap/ListGroup';
 import Row from 'react-bootstrap/Row';
+import LokasiMapsSection from '../components/LokasiMapsSection.jsx';
 
 function AlamatPage() {
   return (
-    <div className="py-3">
+    <div className="pb-3">
+      <LokasiMapsSection />
+
       <div className="mb-4 text-center">
         <h2 className="fw-bold mb-2">Alamat &amp; Lokasi Kunjungan</h2>
         <p className="text-muted mb-0">
