@@ -33,6 +33,9 @@ export const publicApi = {
     return fetchPublic(`/public/articles${qs ? `?${qs}` : ''}`)
   },
   getArticleBySlug: (slug) => fetchPublic(`/public/articles/${encodeURIComponent(slug)}`),
+  getTestimonials: () => fetchPublic('/public/testimonials'),
+  getPageTexts: () => fetchPublic('/public/page-texts'),
+  getAppearance: () => fetchPublic('/public/appearance'),
 }
 
 export const formatRupiah = (amount) => {

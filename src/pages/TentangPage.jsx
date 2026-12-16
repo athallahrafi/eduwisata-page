@@ -3,76 +3,55 @@ import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
 import Row from 'react-bootstrap/Row';
 import { Link } from 'react-router-dom';
+import PageCover from '../components/PageCover.jsx';
+import { useSiteTexts } from '../context/useSiteTexts.js';
 
 function TentangPage() {
+  const { about } = useSiteTexts();
+
+  const pillars = [
+    { title: about.pillar1Title, description: about.pillar1Description },
+    { title: about.pillar2Title, description: about.pillar2Description },
+    { title: about.pillar3Title, description: about.pillar3Description },
+  ];
+
   return (
-    <div className="py-3">
-      <div className="mb-4 text-center">
-        <h2 className="fw-bold mb-2">Tentang Eduwisata Belik Ayu</h2>
-        <p className="text-muted mb-0">
-          Mengenal ruang belajar alam terbuka, konservasi mata air, dan pemberdayaan masyarakat
-          desa.
-        </p>
+    <div className="pb-3">
+      <PageCover pageKey="about" alt={about.pageTitle} />
+      <div className="mb-4">
+        <h1 className="edu-h1 mb-2">{about.pageTitle}</h1>
+        <p className="edu-section-subtitle mb-0">{about.pageSubtitle}</p>
       </div>
 
-      <Card className="shadow-sm border-0 mb-4">
+      <Card className="shadow-sm edu-surface-card mb-4">
         <Card.Body className="p-4 p-md-5">
-          <h4 className="fw-bold text-success mb-3">Profil Kawasan</h4>
-          <p className="text-muted" style={{ lineHeight: 1.8 }}>
-            Eduwisata Belik Ayu merupakan destinasi wisata edukasi berbasis masyarakat yang
-            memadukan kelestarian sumber mata air alami, lahan pertanian organik, serta produk
-            kreatif UMKM desa. Kawasan ini dirancang sebagai wahana pembelajaran luar ruang yang
-            ramah bagi pelajar, keluarga, komunitas, maupun mitra akademik.
-          </p>
-          <p className="text-muted mb-0" style={{ lineHeight: 1.8 }}>
-            Melalui pendekatan praktik langsung, pengunjung tidak hanya menikmati suasana asri
-            pedesaan, tetapi juga turut belajar menanam padi, mengenal tanaman obat keluarga,
-            membuat kompos, membatik ecoprint, hingga mencicipi kuliner tradisional warga.
-          </p>
+          <div className="edu-prose">
+            <h2 className="edu-h2-content mb-3">{about.profileHeading}</h2>
+            <p>{about.profileParagraph1}</p>
+            <p className="mb-0">{about.profileParagraph2}</p>
+          </div>
         </Card.Body>
       </Card>
 
+      <h2 className="visually-hidden">Pilar Program Eduwisata</h2>
       <Row className="g-4 mb-4">
-        <Col md={4}>
-          <Card className="h-100 shadow-sm border-0 bg-light">
-            <Card.Body className="p-4">
-              <h5 className="fw-bold text-success mb-2">Edukasi Alam &amp; Pertanian</h5>
-              <p className="small text-muted mb-0">
-                Program pembelajaran ekosistem mata air, budidaya tanaman organik, dan kegiatan
-                outbound edukatif untuk semua jenjang usia.
-              </p>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={4}>
-          <Card className="h-100 shadow-sm border-0 bg-light">
-            <Card.Body className="p-4">
-              <h5 className="fw-bold text-success mb-2">Pemberdayaan UMKM Lokal</h5>
-              <p className="small text-muted mb-0">
-                Mendukung kelompok ibu-ibu PKK, pengrajin bambu, dan petani lokal memasarkan produk
-                herbal serta kerajinan khas desa.
-              </p>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={4}>
-          <Card className="h-100 shadow-sm border-0 bg-light">
-            <Card.Body className="p-4">
-              <h5 className="fw-bold text-success mb-2">Pelestarian Budaya Desa</h5>
-              <p className="small text-muted mb-0">
-                Menjaga kearifan lokal melalui sajian kuliner tradisional dan workshop seni ramah
-                lingkungan bersama pemandu desa.
-              </p>
-            </Card.Body>
-          </Card>
-        </Col>
+        {pillars.map((pillar, idx) => (
+          <Col md={4} key={idx}>
+            <Card className="h-100 shadow-sm edu-surface-soft">
+              <Card.Body className="p-4">
+                <h3 className="edu-card-title mb-2">{pillar.title}</h3>
+                <p className="edu-card-desc mb-0">{pillar.description}</p>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
       </Row>
 
-      <div className="text-center d-flex flex-wrap justify-content-center gap-2">
-        <Button as={Link} to="/produk" variant="success">
+      <div className="d-flex flex-wrap justify-content-start gap-2">
+        <Button as={Link} to="/produk" className="btn-edu-cta">
           Lihat Paket &amp; Produk
         </Button>
-        <Button as={Link} to="/kemitraan" variant="outline-success">
+        <Button as={Link} to="/kemitraan" className="btn-edu-outline">
           Informasi Kemitraan
         </Button>
       </div>

@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
-import Col from 'react-bootstrap/Col';
-import Form from 'react-bootstrap/Form';
-import Row from 'react-bootstrap/Row';
 import Spinner from 'react-bootstrap/Spinner';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useSiteTexts } from '../context/useSiteTexts.js';
 import './LokasiMapsSection.css';
 
-const DEFAULT_CENTER = [-7.8014, 110.3647];
-const DEFAULT_ZOOM = 10;
-const PAGE_SIZE = 10;
+const DEFAULT_CENTER = [-7.9815444, 110.4883077];
+const DEFAULT_ZOOM = 15;
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -46,8 +43,6 @@ function buildRouteUrl(store) {
 }
 
 function buildPopupHtml(store) {
-  const typeClass = store.type === 'mitra' ? 'mitra' : 'brand';
-  const typeLabel = store.type === 'mitra' ? 'Lokasi Wisata Mitra' : 'Eduwisata Belik Ayu';
   const safePhoto = getSafeUrl(store.photoUrl);
   const safeRoute = escapeHtml(buildRouteUrl(store));
   const safeName = escapeHtml(store.name);
@@ -61,8 +56,8 @@ function buildPopupHtml(store) {
           ? `<img src="${escapeHtml(safePhoto)}" alt="${safeName}" class="edu-popup-img" onerror="this.style.display='none'" />`
           : ''
       }
-      <span class="edu-popup-badge edu-popup-badge--${typeClass}">${escapeHtml(typeLabel)}</span>
-      <h6 class="edu-popup-title">${safeName}</h6>
+      <span class="edu-popup-badge">Lokasi Resmi</span>
+      <p class="edu-popup-title">${safeName}</p>
       ${safeAddress ? `<p class="edu-popup-meta">${safeAddress}</p>` : ''}
       ${safeHours ? `<p class="edu-popup-meta"><strong>Jam buka:</strong> ${safeHours}</p>` : ''}
       <a href="${safeRoute}" target="_blank" rel="noopener noreferrer" class="edu-popup-route-btn">
@@ -84,11 +79,10 @@ function haversineDistanceKm(lat1, lng1, lat2, lng2) {
   return R * c;
 }
 
-function TeardropPin({ number, type, selected = false }) {
-  const variant = type === 'mitra' ? 'mitra' : 'brand';
+function TeardropPin({ number, selected = false }) {
   return (
     <span
-      className={`edu-pin edu-pin--${variant} edu-pin--list${selected ? ' edu-pin--selected' : ''}`}
+      className={`edu-pin edu-pin--brand edu-pin--list${selected ? ' edu-pin--selected' : ''}`}
       aria-hidden="true"
     >
       <span>{number}</span>
@@ -113,14 +107,10 @@ async function fetchStoresData(signal) {
 }
 
 function LokasiMapsSection() {
+  const { address } = useSiteTexts();
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  const [typeFilter, setTypeFilter] = useState('');
-  const [cityFilter, setCityFilter] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
 
   const [geoLoading, setGeoLoading] = useState(false);
@@ -131,14 +121,13 @@ function LokasiMapsSection() {
   const mapRef = useRef(null);
   const markerLayerRef = useRef(null);
   const markersByIdRef = useRef({});
-  const storesRef = useRef([]);
 
   const handleRetryLoad = useCallback(() => {
     setLoading(true);
     setError('');
     fetchStoresData()
       .then((items) => {
-        setStores(items);
+        setStores(items.slice(0, 1));
         setError('');
       })
       .catch((err) => {
@@ -156,7 +145,7 @@ function LokasiMapsSection() {
     const controller = new AbortController();
     fetchStoresData(controller.signal)
       .then((items) => {
-        setStores(items);
+        setStores(items.slice(0, 1));
         setError('');
       })
       .catch((err) => {
@@ -176,7 +165,6 @@ function LokasiMapsSection() {
     };
   }, []);
 
-  // Inisialisasi peta Leaflet sekali (aman untuk React StrictMode)
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return undefined;
 
@@ -209,7 +197,6 @@ function LokasiMapsSection() {
     };
   }, []);
 
-  // Re-measure map ketika selesai loading atau ukuran layar berubah
   useEffect(() => {
     if (!loading && mapRef.current) {
       mapRef.current.invalidateSize();
@@ -221,54 +208,6 @@ function LokasiMapsSection() {
     return Array.from(unique).sort((a, b) => a.localeCompare(b, 'id'));
   }, [stores]);
 
-  const totalStats = useMemo(() => {
-    const brandCount = stores.filter((s) => s.type !== 'mitra').length;
-    const mitraCount = stores.filter((s) => s.type === 'mitra').length;
-    return {
-      brandCount,
-      mitraCount,
-      cityCount: cities.length,
-    };
-  }, [stores, cities.length]);
-
-  // Hitung lokasi berdasarkan city & search (tanpa filter tipe) untuk angka pada pill toggle
-  const storesByCityAndQuery = useMemo(() => {
-    const keyword = searchQuery.trim().toLowerCase();
-    return stores.filter((store) => {
-      if (cityFilter && store.city !== cityFilter) return false;
-      if (keyword) {
-        const haystack = `${store.name} ${store.address} ${store.city}`.toLowerCase();
-        if (!haystack.includes(keyword)) return false;
-      }
-      return true;
-    });
-  }, [stores, cityFilter, searchQuery]);
-
-  const pillCounts = useMemo(() => {
-    const brand = storesByCityAndQuery.filter((s) => s.type !== 'mitra').length;
-    const mitra = storesByCityAndQuery.filter((s) => s.type === 'mitra').length;
-    return { brand, mitra };
-  }, [storesByCityAndQuery]);
-
-  const filteredStores = useMemo(() => {
-    if (!typeFilter) return storesByCityAndQuery;
-    return storesByCityAndQuery.filter((store) =>
-      typeFilter === 'mitra' ? store.type === 'mitra' : store.type !== 'mitra',
-    );
-  }, [storesByCityAndQuery, typeFilter]);
-
-  useEffect(() => {
-    storesRef.current = filteredStores;
-  }, [filteredStores]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredStores.length / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
-  const paginatedStores = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredStores.slice(start, start + PAGE_SIZE);
-  }, [filteredStores, safePage]);
-
-  // Gambar ulang marker & sesuaikan batas peta setiap hasil filter berubah
   useEffect(() => {
     const map = mapRef.current;
     const layerGroup = markerLayerRef.current;
@@ -277,19 +216,18 @@ function LokasiMapsSection() {
     layerGroup.clearLayers();
     markersByIdRef.current = {};
 
-    if (filteredStores.length === 0) {
+    if (stores.length === 0) {
       map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
       return;
     }
 
     const bounds = [];
 
-    filteredStores.forEach((store, idx) => {
+    stores.forEach((store, idx) => {
       const seqNumber = idx + 1;
-      const typeClass = store.type === 'mitra' ? 'mitra' : 'brand';
       const icon = L.divIcon({
         className: 'edu-pin-wrapper',
-        html: `<div class="edu-pin edu-pin--${typeClass}" aria-label="${escapeHtml(
+        html: `<div class="edu-pin edu-pin--brand" aria-label="${escapeHtml(
           store.name,
         )}"><span>${seqNumber}</span></div>`,
         iconSize: [30, 38],
@@ -306,7 +244,6 @@ function LokasiMapsSection() {
       marker.bindPopup(buildPopupHtml(store), { maxWidth: 280 });
       marker.on('click', () => {
         setSelectedId(store.id);
-        setCurrentPage(Math.floor(idx / PAGE_SIZE) + 1);
       });
 
       marker.addTo(layerGroup);
@@ -314,14 +251,13 @@ function LokasiMapsSection() {
       bounds.push([store.lat, store.lng]);
     });
 
-    if (filteredStores.length === 1) {
-      map.setView([filteredStores[0].lat, filteredStores[0].lng], 15);
+    if (stores.length === 1) {
+      map.setView([stores[0].lat, stores[0].lng], DEFAULT_ZOOM);
     } else {
       map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
     }
-  }, [filteredStores]);
+  }, [stores]);
 
-  // Sinkronkan sorotan pin terpilih tanpa reset posisi/popup peta
   useEffect(() => {
     Object.entries(markersByIdRef.current).forEach(([id, marker]) => {
       const pinEl = marker.getElement()?.querySelector('.edu-pin');
@@ -329,59 +265,28 @@ function LokasiMapsSection() {
         pinEl.classList.toggle('edu-pin--selected', String(id) === String(selectedId));
       }
     });
-  }, [selectedId, filteredStores]);
+  }, [selectedId, stores]);
 
-  const handleToggleType = (nextType) => {
-    setTypeFilter((prev) => (prev === nextType ? '' : nextType));
-    setCurrentPage(1);
-    setSelectedId(null);
-  };
-
-  const handleSearchChange = (event) => {
-    setSearchQuery(event.target.value);
-    setCurrentPage(1);
-    setSelectedId(null);
-  };
-
-  const handleCityChange = (event) => {
-    setCityFilter(event.target.value);
-    setCurrentPage(1);
-    setSelectedId(null);
-  };
-
-  const handleResetFilters = () => {
-    setTypeFilter('');
-    setCityFilter('');
-    setSearchQuery('');
-    setCurrentPage(1);
-    setSelectedId(null);
-    setGeoNotice(null);
-  };
-
-  const focusStoreOnMap = useCallback((store, indexInFiltered) => {
+  const focusStoreOnMap = useCallback((store) => {
     setSelectedId(store.id);
-    if (typeof indexInFiltered === 'number' && indexInFiltered >= 0) {
-      setCurrentPage(Math.floor(indexInFiltered / PAGE_SIZE) + 1);
-    }
-
     mapSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     const map = mapRef.current;
     const marker = markersByIdRef.current[store.id];
     if (map && marker) {
-      const targetZoom = Math.max(map.getZoom(), 14);
+      const targetZoom = Math.max(map.getZoom(), 15);
       map.setView([store.lat, store.lng], targetZoom, { animate: true });
       marker.openPopup();
     }
   }, []);
 
-  const handleFindNearest = () => {
+  const handleFindNearest = (event) => {
+    event?.stopPropagation();
     setGeoNotice(null);
-    const pool = filteredStores.length > 0 ? filteredStores : stores;
-    if (pool.length === 0) {
+    if (stores.length === 0) {
       setGeoNotice({
         variant: 'warning',
-        message: 'Belum ada data lokasi wisata untuk dicari jarak terdekatnya.',
+        message: 'Belum ada data lokasi wisata untuk dihitung jaraknya.',
       });
       return;
     }
@@ -402,7 +307,7 @@ function LokasiMapsSection() {
 
         let nearestStore = null;
         let minDistance = Infinity;
-        pool.forEach((store) => {
+        stores.forEach((store) => {
           const dist = haversineDistanceKm(latitude, longitude, store.lat, store.lng);
           if (dist < minDistance) {
             minDistance = dist;
@@ -412,7 +317,6 @@ function LokasiMapsSection() {
 
         if (!nearestStore) return;
 
-        const idxInFiltered = storesRef.current.findIndex((s) => s.id === nearestStore.id);
         const distanceLabel =
           minDistance < 1
             ? `${Math.round(minDistance * 1000)} m`
@@ -420,17 +324,17 @@ function LokasiMapsSection() {
 
         setGeoNotice({
           variant: 'success',
-          message: `Lokasi terdekat dari posisi Anda: ${nearestStore.name} (sekitar ${distanceLabel}).`,
+          message: `Jarak ke ${nearestStore.name} dari posisi Anda sekitar ${distanceLabel}.`,
         });
 
-        focusStoreOnMap(nearestStore, idxInFiltered);
+        focusStoreOnMap(nearestStore);
       },
       (geoErr) => {
         setGeoLoading(false);
         let msg = 'Gagal mendapatkan lokasi Anda saat ini. Silakan coba lagi.';
         if (geoErr?.code === 1) {
           msg =
-            'Izin akses lokasi ditolak. Aktifkan izin lokasi pada peramban untuk mencari lokasi wisata terdekat.';
+            'Izin akses lokasi ditolak. Aktifkan izin lokasi pada peramban untuk menghitung jarak ke lokasi eduwisata.';
         } else if (geoErr?.code === 2) {
           msg = 'Informasi posisi Anda sedang tidak tersedia. Pastikan GPS atau jaringan aktif.';
         } else if (geoErr?.code === 3) {
@@ -443,32 +347,30 @@ function LokasiMapsSection() {
   };
 
   return (
-    <section className="lokasi-maps-section mb-5" aria-label="Peta Lokasi Wisata Eduwisata Belik Ayu">
-      {/* Peta full-width di bagian atas halaman */}
+    <section className="lokasi-maps-section mb-5" aria-label="Peta Lokasi Eduwisata Belik Ayu">
       <div className="lokasi-map-bleed" ref={mapSectionRef}>
         <div
           ref={mapContainerRef}
           className="lokasi-map-canvas"
           role="region"
-          aria-label="Peta sebaran lokasi Eduwisata Belik Ayu dan Mitra"
+          aria-label="Peta lokasi Eduwisata Belik Ayu"
         />
 
-        {/* Kartu statistik melayang kiri atas (tidak menutupi kontrol zoom) */}
         {!loading && !error && (
           <div className="lokasi-map-stats" aria-live="polite">
             <div className="lokasi-map-stats-items">
               <span className="lokasi-map-stat-item">
                 <span className="edu-dot edu-dot--brand" aria-hidden="true" />
-                {totalStats.brandCount} Lokasi Wisata
+                <span className="edu-stat-number">{stores.length}</span>
+                <span className="edu-caption">Lokasi Eduwisata</span>
               </span>
-              <span className="lokasi-map-stat-item">
-                <span className="edu-dot edu-dot--mitra" aria-hidden="true" />
-                {totalStats.mitraCount} Mitra
-              </span>
-              <span className="lokasi-map-stat-item">
-                <span className="edu-dot edu-dot--city" aria-hidden="true" />
-                {totalStats.cityCount} Wilayah
-              </span>
+              {cities.length > 0 && (
+                <span className="lokasi-map-stat-item">
+                  <span className="edu-dot edu-dot--accent" aria-hidden="true" />
+                  <span className="edu-stat-number">{cities.length}</span>
+                  <span className="edu-caption">Wilayah</span>
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -476,22 +378,18 @@ function LokasiMapsSection() {
         {loading && (
           <div className="lokasi-map-overlay">
             <div className="d-flex flex-column align-items-center gap-2">
-              <Spinner animation="border" style={{ color: '#4b1d7a' }} />
-              <span className="fw-semibold text-dark small">Memuat peta lokasi wisata...</span>
+              <Spinner animation="border" className="edu-spinner" />
+              <span className="edu-section-subtitle">Memuat peta lokasi eduwisata...</span>
             </div>
           </div>
         )}
 
         {!loading && error && (
           <div className="lokasi-map-overlay">
-            <div className="bg-white p-4 rounded-3 shadow-sm border" style={{ maxWidth: 460 }}>
-              <h6 className="fw-bold text-danger mb-2">Gagal Memuat Peta Lokasi</h6>
-              <p className="small text-muted mb-3">{error}</p>
-              <Button
-                size="sm"
-                onClick={handleRetryLoad}
-                style={{ backgroundColor: '#4b1d7a', borderColor: '#4b1d7a' }}
-              >
+            <div className="edu-surface-card p-4 rounded-3 shadow-sm" style={{ maxWidth: 460 }}>
+              <p className="edu-h2-sm text-danger mb-2">Gagal Memuat Peta Lokasi</p>
+              <p className="edu-section-subtitle mb-3">{error}</p>
+              <Button size="sm" onClick={handleRetryLoad} className="btn-edu-cta">
                 Coba Muat Ulang
               </Button>
             </div>
@@ -499,81 +397,10 @@ function LokasiMapsSection() {
         )}
       </div>
 
-      {/* Filter, pencarian, dan daftar di bawah peta */}
       <div className="pt-4">
         <div className="mb-3">
-          <h1 className="h2 fw-bold mb-1" style={{ color: '#4b1d7a' }}>
-            Peta Lokasi Eduwisata Belik Ayu &amp; Mitra
-          </h1>
-          <p className="text-muted small mb-0">
-            Temukan titik kawasan Eduwisata Belik Ayu serta mitra UMKM dan wisata edukasi terdekat.
-          </p>
-        </div>
-
-        <div className="lokasi-controls-card mb-3">
-          {/* Pill toggle filter tipe */}
-          <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <button
-              type="button"
-              className={`lokasi-pill-btn lokasi-pill-btn--brand${
-                typeFilter === 'brand' ? ' is-active' : ''
-              }`}
-              onClick={() => handleToggleType('brand')}
-              aria-pressed={typeFilter === 'brand'}
-            >
-              <span className="edu-dot edu-dot--brand" aria-hidden="true" />
-              <span>Lokasi Wisata {pillCounts.brand}</span>
-            </button>
-
-            <button
-              type="button"
-              className={`lokasi-pill-btn lokasi-pill-btn--mitra${
-                typeFilter === 'mitra' ? ' is-active' : ''
-              }`}
-              onClick={() => handleToggleType('mitra')}
-              aria-pressed={typeFilter === 'mitra'}
-            >
-              <span className="edu-dot edu-dot--mitra" aria-hidden="true" />
-              <span>Lokasi Wisata Mitra {pillCounts.mitra}</span>
-            </button>
-          </div>
-
-          {/* Pencarian, dropdown kota, dan tombol lokasi terdekat */}
-          <Row className="g-2 align-items-center">
-            <Col xs={12} md={5}>
-              <Form.Control
-                type="search"
-                value={searchQuery}
-                onChange={handleSearchChange}
-                placeholder="Cari nama lokasi, alamat, atau kota..."
-                aria-label="Cari lokasi wisata"
-              />
-            </Col>
-            <Col xs={12} sm={6} md={4}>
-              <Form.Select
-                value={cityFilter}
-                onChange={handleCityChange}
-                aria-label="Filter berdasarkan kota atau kabupaten"
-              >
-                <option value="">Semua Kota</option>
-                {cities.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </Form.Select>
-            </Col>
-            <Col xs={12} sm={6} md={3} className="d-grid">
-              <Button
-                type="button"
-                className="lokasi-nearest-btn"
-                onClick={handleFindNearest}
-                disabled={loading || Boolean(error) || geoLoading}
-              >
-                {geoLoading ? 'Mencari posisi...' : 'Lokasi wisata terdekat'}
-              </Button>
-            </Col>
-          </Row>
+          <h1 className="edu-h1 mb-2">{address.mapTitle}</h1>
+          <p className="edu-section-subtitle mb-0">{address.mapSubtitle}</p>
         </div>
 
         {geoNotice && (
@@ -581,14 +408,17 @@ function LokasiMapsSection() {
             variant={geoNotice.variant}
             dismissible
             onClose={() => setGeoNotice(null)}
-            className="mb-3 py-2 small"
+            className="mb-3 py-2"
           >
             {geoNotice.message}
           </Alert>
         )}
 
         {error ? (
-          <Alert variant="danger" className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <Alert
+            variant="danger"
+            className="d-flex flex-wrap justify-content-between align-items-center gap-2"
+          >
             <span>{error}</span>
             <Button variant="outline-danger" size="sm" onClick={handleRetryLoad}>
               Muat Ulang
@@ -596,135 +426,105 @@ function LokasiMapsSection() {
           </Alert>
         ) : loading ? (
           <div className="text-center py-5">
-            <Spinner animation="border" style={{ color: '#4b1d7a' }} />
-            <p className="text-muted small mt-2 mb-0">Memuat daftar lokasi wisata...</p>
+            <Spinner animation="border" className="edu-spinner" />
+            <p className="edu-section-subtitle mt-2 mb-0 text-center">
+              Memuat lokasi eduwisata...
+            </p>
           </div>
         ) : (
           <>
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <h2 className="h5 fw-bold mb-0">Daftar {filteredStores.length} lokasi wisata</h2>
-              {(typeFilter || cityFilter || searchQuery) && (
-                <Button variant="link" size="sm" className="p-0 text-decoration-none" onClick={handleResetFilters}>
-                  Tampilkan Semua Lokasi
-                </Button>
-              )}
+              <h2 className="edu-h2-marketing mb-0">Lokasi Resmi Eduwisata</h2>
             </div>
 
-            {filteredStores.length === 0 ? (
-              <div className="text-center py-5 bg-light rounded-3 border">
-                <p className="fw-semibold mb-1">Tidak ada lokasi wisata yang cocok</p>
-                <p className="text-muted small mb-3">
-                  Coba ubah kata kunci pencarian, pilihan kota, atau filter tipe lokasi.
+            {stores.length === 0 ? (
+              <div className="text-center py-5 edu-surface-soft rounded-3">
+                <p className="fw-bold mb-1 text-center">Data lokasi eduwisata belum tersedia</p>
+                <p className="edu-section-subtitle mb-3 text-center">
+                  Silakan muat ulang halaman untuk memeriksa ketersediaan lokasi.
                 </p>
-                <Button
-                  size="sm"
-                  onClick={handleResetFilters}
-                  style={{ backgroundColor: '#4b1d7a', borderColor: '#4b1d7a' }}
-                >
-                  Reset Filter
+                <Button size="sm" onClick={handleRetryLoad} className="btn-edu-cta">
+                  Muat Ulang
                 </Button>
               </div>
             ) : (
-              <>
-                <div className="lokasi-cards-grid mb-4">
-                  {paginatedStores.map((store, idx) => {
-                    const globalIndex = (safePage - 1) * PAGE_SIZE + idx;
-                    const seqNumber = globalIndex + 1;
-                    const isMitra = store.type === 'mitra';
-                    const isSelected = selectedId === store.id;
+              <div className="lokasi-cards-grid mb-4">
+                {stores.map((store, idx) => {
+                  const seqNumber = idx + 1;
+                  const isSelected = selectedId === store.id;
 
-                    return (
-                      <div
-                        key={store.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => focusStoreOnMap(store, globalIndex)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            focusStoreOnMap(store, globalIndex);
-                          }
-                        }}
-                        className={`lokasi-store-card${
-                          isSelected ? (isMitra ? ' is-selected-mitra' : ' is-selected') : ''
-                        }`}
-                        aria-pressed={isSelected}
-                      >
-                        <div className="d-flex align-items-start gap-3">
-                          <TeardropPin
-                            number={seqNumber}
-                            type={store.type}
-                            selected={isSelected}
-                          />
+                  return (
+                    <div
+                      key={store.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => focusStoreOnMap(store)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          focusStoreOnMap(store);
+                        }
+                      }}
+                      className={`lokasi-store-card w-100${isSelected ? ' is-selected' : ''}`}
+                      aria-pressed={isSelected}
+                    >
+                      <div className="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div className="d-flex align-items-start gap-3 flex-grow-1 min-w-0">
+                          <TeardropPin number={seqNumber} selected={isSelected} />
 
                           <div className="flex-grow-1 min-w-0">
-                            <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-                              <span
-                                className={`lokasi-type-badge lokasi-type-badge--${
-                                  isMitra ? 'mitra' : 'brand'
-                                }`}
-                              >
-                                {isMitra ? 'Mitra' : 'Eduwisata'}
-                              </span>
-                              {store.city && (
-                                <span className="text-muted" style={{ fontSize: '0.75rem' }}>
-                                  {store.city}
-                                </span>
-                              )}
+                            <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                              <span className="lokasi-type-badge">Lokasi Resmi</span>
+                              {store.city && <span className="edu-caption">{store.city}</span>}
                             </div>
 
-                            <h3 className="h6 fw-bold mb-1 text-dark">{store.name}</h3>
+                            <h3 className="edu-card-title mb-2">{store.name}</h3>
 
                             {store.address && (
-                              <p className="small text-muted mb-2" style={{ lineHeight: 1.5 }}>
-                                {store.address}
-                              </p>
+                              <p className="edu-card-desc mb-2">{store.address}</p>
                             )}
 
-                            <div className="d-flex flex-column gap-1 small text-secondary">
+                            <div className="d-flex flex-wrap gap-3">
                               {store.phone && (
-                                <div>
-                                  <strong>Telepon:</strong> {store.phone}
+                                <div className="edu-meta">
+                                  <span className="edu-spec-label">Telepon:</span>{' '}
+                                  <span className="edu-spec-value">{store.phone}</span>
                                 </div>
                               )}
                               {store.openingHours && (
-                                <div>
-                                  <strong>Jam buka:</strong> {store.openingHours}
+                                <div className="edu-meta">
+                                  <span className="edu-spec-label">Jam buka:</span>{' '}
+                                  <span className="edu-spec-value">{store.openingHours}</span>
                                 </div>
                               )}
                             </div>
                           </div>
                         </div>
+
+                        <div className="d-flex flex-wrap gap-2 flex-shrink-0">
+                          <a
+                            href={buildRouteUrl(store)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-edu-cta"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            Lihat Rute
+                          </a>
+                          <Button
+                            type="button"
+                            className="btn-edu-outline"
+                            onClick={handleFindNearest}
+                            disabled={geoLoading}
+                          >
+                            {geoLoading ? 'Mencari posisi...' : 'Cek Jarak Lokasi'}
+                          </Button>
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-
-                {/* Pagination */}
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                  <Button
-                    variant="outline-secondary"
-                    size="sm"
-                    disabled={safePage <= 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  >
-                    &larr; Sebelumnya
-                  </Button>
-
-                  <span className="small fw-semibold text-muted">
-                    Halaman {safePage} dari {totalPages}
-                  </span>
-
-                  <Button
-                    variant="outline-secondary"
-                    size="sm"
-                    disabled={safePage >= totalPages}
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  >
-                    Berikutnya &rarr;
-                  </Button>
-                </div>
-              </>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </>
         )}

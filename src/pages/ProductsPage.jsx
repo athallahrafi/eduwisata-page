@@ -6,9 +6,12 @@ import Card from 'react-bootstrap/Card';
 import Row from 'react-bootstrap/Row';
 import Spinner from 'react-bootstrap/Spinner';
 import Cards from '../assets/Elements/Cards.jsx';
+import PageCover from '../components/PageCover.jsx';
+import { useSiteTexts } from '../context/useSiteTexts.js';
 import { publicApi } from '../services/publicApi.js';
 
 function ProductsPage() {
+  const { products: productTexts } = useSiteTexts();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [selectedCategorySlug, setSelectedCategorySlug] = useState('all');
@@ -53,13 +56,11 @@ function ProductsPage() {
   );
 
   return (
-    <div className="py-3">
-      <div className="mb-4 text-center">
-        <h2 className="fw-bold mb-2">Produk &amp; Paket Eduwisata</h2>
-        <p className="text-muted mb-0">
-          Pilih kategori untuk menjelajahi paket wisata edukasi, kuliner tradisional, dan produk
-          UMKM Belik Ayu.
-        </p>
+    <div className="pb-3">
+      <PageCover pageKey="products" alt={productTexts.pageTitle} />
+      <div className="mb-4">
+        <h1 className="edu-h1 mb-2">{productTexts.pageTitle}</h1>
+        <p className="edu-section-subtitle mb-0">{productTexts.pageSubtitle}</p>
       </div>
 
       {error && (
@@ -68,14 +69,13 @@ function ProductsPage() {
         </Alert>
       )}
 
-      {/* Daftar Kategori */}
-      <Card className="mb-4 shadow-sm border-0 bg-light">
-        <Card.Body className="text-center">
-          <div className="small fw-semibold text-uppercase text-muted mb-2">Kategori Produk</div>
-          <div className="d-flex flex-wrap gap-2 justify-content-center">
+      <Card className="mb-4 shadow-sm edu-surface-soft">
+        <Card.Body className="p-4">
+          <div className="edu-filter-label mb-2">Kategori Produk</div>
+          <div className="d-flex flex-wrap gap-2 justify-content-start">
             <Button
               size="sm"
-              variant={selectedCategorySlug === 'all' ? 'success' : 'outline-success'}
+              className={`btn-edu-filter${selectedCategorySlug === 'all' ? ' is-active' : ''}`}
               onClick={() => setSelectedCategorySlug('all')}
             >
               Semua Kategori{' '}
@@ -87,7 +87,7 @@ function ProductsPage() {
               <Button
                 key={cat.id}
                 size="sm"
-                variant={selectedCategorySlug === cat.slug ? 'success' : 'outline-success'}
+                className={`btn-edu-filter${selectedCategorySlug === cat.slug ? ' is-active' : ''}`}
                 onClick={() => setSelectedCategorySlug(cat.slug)}
               >
                 {cat.name}{' '}
@@ -98,18 +98,18 @@ function ProductsPage() {
             ))}
           </div>
           {activeCategory?.description && (
-            <p className="text-muted small mt-3 mb-0">{activeCategory.description}</p>
+            <p className="edu-section-subtitle mt-3 mb-0">{activeCategory.description}</p>
           )}
         </Card.Body>
       </Card>
 
-      {/* Daftar Produk */}
+      <h2 className="visually-hidden">Daftar Produk dan Paket</h2>
       {loading ? (
         <div className="text-center py-5">
-          <Spinner animation="border" variant="success" />
+          <Spinner animation="border" className="edu-spinner" />
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="text-center py-5 text-muted">
+        <div className="py-5 edu-section-subtitle">
           Belum ada produk tersedia pada kategori ini.
         </div>
       ) : (

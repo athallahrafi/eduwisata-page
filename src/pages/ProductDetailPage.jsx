@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
-import Badge from 'react-bootstrap/Badge';
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import Col from 'react-bootstrap/Col';
@@ -44,7 +43,7 @@ function ProductDetailPage() {
   if (loading) {
     return (
       <div className="text-center py-5">
-        <Spinner animation="border" variant="success" />
+        <Spinner animation="border" className="edu-spinner" />
       </div>
     );
   }
@@ -55,7 +54,7 @@ function ProductDetailPage() {
         <Alert variant="warning" className="mb-4">
           {error || 'Produk tidak ditemukan.'}
         </Alert>
-        <Button as={Link} to="/produk" variant="success">
+        <Button as={Link} to="/produk" className="btn-edu-cta">
           &larr; Kembali ke Daftar Produk
         </Button>
       </div>
@@ -63,17 +62,17 @@ function ProductDetailPage() {
   }
 
   const imageSrc =
-    product.image || 'https://placehold.co/800x500/198754/ffffff?text=Eduwisata+Belik+Ayu';
+    product.image || 'https://placehold.co/800x500/2D4F3C/FAF7F2?text=Eduwisata+Belik+Ayu';
 
   return (
     <div className="py-3">
       <div className="mb-3">
-        <Button as={Link} to="/produk" variant="outline-secondary" size="sm">
+        <Button as={Link} to="/produk" className="btn-edu-outline" size="sm">
           &larr; Kembali ke Daftar Produk
         </Button>
       </div>
 
-      <Card className="shadow-sm border-0 overflow-hidden mb-4">
+      <Card className="shadow-sm edu-surface-card overflow-hidden mb-4">
         <Card.Body className="p-4">
           <Row className="g-4 align-items-start">
             <Col md={5}>
@@ -86,79 +85,69 @@ function ProductDetailPage() {
             </Col>
             <Col md={7}>
               <div className="d-flex flex-wrap gap-2 mb-2">
-                {product.category ? (
-                  <Badge bg={product.category.color || 'success'} pill>
-                    {product.category.name}
-                  </Badge>
-                ) : (
-                  <Badge bg="secondary" pill>
-                    Eduwisata
-                  </Badge>
-                )}
-                {product.featured && (
-                  <Badge bg="warning" text="dark" pill>
-                    Unggulan
-                  </Badge>
-                )}
-                <Badge bg={product.stock > 0 ? 'success' : 'secondary'} pill>
+                <span className="edu-badge-promo">
+                  {product.category ? product.category.name : 'Eduwisata'}
+                </span>
+                {product.featured && <span className="edu-badge-official">Unggulan</span>}
+                <span className="edu-badge-official">
                   {product.stock > 0 ? 'Tersedia' : 'Habis'}
-                </Badge>
+                </span>
               </div>
 
-              <h1 className="h2 fw-bold mb-2">{product.name}</h1>
+              <h1 className="edu-h1 mb-2">{product.name}</h1>
 
-              <div className="fs-3 fw-bold text-success mb-3">
+              <div className="edu-price-detail mb-3">
                 {formatRupiah(product.price)}
-                {product.unit ? (
-                  <span className="fs-6 fw-normal text-muted"> / {product.unit}</span>
-                ) : null}
+                {product.unit ? <span className="edu-meta ms-1">/ {product.unit}</span> : null}
               </div>
 
               {product.shortDescription && (
-                <p className="lead fs-6 fw-medium mb-3">{product.shortDescription}</p>
+                <p className="fw-semibold mb-3">{product.shortDescription}</p>
               )}
 
               <div className="mb-4">
-                <h5 className="fw-bold mb-2">Deskripsi Produk</h5>
-                <p className="text-muted mb-0" style={{ whiteSpace: 'pre-line' }}>
+                <h2 className="edu-h2-content mb-2">Deskripsi Produk</h2>
+                <p className="edu-card-desc mb-0" style={{ whiteSpace: 'pre-line' }}>
                   {product.description || product.shortDescription || 'Belum ada deskripsi lengkap.'}
                 </p>
               </div>
 
               <div>
-                <h5 className="fw-bold mb-2">Spesifikasi Produk</h5>
+                <h2 className="edu-h2-content mb-2">Spesifikasi Produk</h2>
                 <Table bordered responsive size="sm" className="mb-0">
                   <tbody>
                     <tr>
-                      <th className="bg-light" style={{ width: '35%' }}>
+                      <th className="edu-surface-soft edu-spec-label" style={{ width: '35%' }}>
                         Kategori
                       </th>
-                      <td>{product.category?.name || 'Umum'}</td>
+                      <td className="edu-spec-value">{product.category?.name || 'Umum'}</td>
                     </tr>
                     <tr>
-                      <th className="bg-light">Harga</th>
-                      <td>
+                      <th className="edu-surface-soft edu-spec-label">Harga</th>
+                      <td className="edu-spec-value">
                         {formatRupiah(product.price)}
                         {product.unit ? ` / ${product.unit}` : ''}
                       </td>
                     </tr>
                     <tr>
-                      <th className="bg-light">Satuan</th>
-                      <td>{product.unit || 'paket'}</td>
+                      <th className="edu-surface-soft edu-spec-label">Satuan</th>
+                      <td className="edu-spec-value">{product.unit || 'paket'}</td>
                     </tr>
                     <tr>
-                      <th className="bg-light">Stok / Kuota</th>
-                      <td>{product.stock}</td>
+                      <th className="edu-surface-soft edu-spec-label">Stok / Kuota</th>
+                      <td className="edu-spec-value">{product.stock}</td>
                     </tr>
                     <tr>
-                      <th className="bg-light">Kode / Slug</th>
-                      <td>
+                      <th className="edu-surface-soft edu-spec-label">Kode / Slug</th>
+                      <td className="edu-spec-value">
                         <code>{product.slug}</code>
                       </td>
                     </tr>
                     <tr>
-                      <th className="bg-light">Diperbarui</th>
-                      <td>{formatDate(product.updatedAt || product.createdAt)}</td>
+                      <th className="edu-surface-soft edu-spec-label">Diperbarui</th>
+                      <td className="edu-spec-value">
+                        {formatDate(product.updatedAt || product.createdAt)}
+                      </td>
                     </tr>
                   </tbody>
                 </Table>

@@ -4,9 +4,12 @@ import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import Spinner from 'react-bootstrap/Spinner';
 import Articles from '../assets/Elements/Articels.jsx';
+import PageCover from '../components/PageCover.jsx';
+import { useSiteTexts } from '../context/useSiteTexts.js';
 import { publicApi } from '../services/publicApi.js';
 
 function ArticlesPage() {
+  const { articles: articleTexts } = useSiteTexts();
   const [articles, setArticles] = useState([]);
   const [selectedTopic, setSelectedTopic] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -45,12 +48,11 @@ function ArticlesPage() {
   }, [articles, selectedTopic]);
 
   return (
-    <div className="py-3">
-      <div className="mb-4 text-center">
-        <h2 className="fw-bold mb-2">Artikel &amp; Berita Eduwisata</h2>
-        <p className="text-muted mb-0">
-          Cerita kegiatan wisata edukasi, pemberdayaan UMKM desa, dan panduan kunjungan Belik Ayu.
-        </p>
+    <div className="pb-3">
+      <PageCover pageKey="articles" alt={articleTexts.pageTitle} />
+      <div className="mb-4">
+        <h1 className="edu-h1 mb-2">{articleTexts.pageTitle}</h1>
+        <p className="edu-section-subtitle mb-0">{articleTexts.pageSubtitle}</p>
       </div>
 
       {error && (
@@ -60,32 +62,36 @@ function ArticlesPage() {
       )}
 
       {topics.length > 0 && (
-        <Card className="mb-4 shadow-sm border-0 bg-light">
-          <Card.Body className="d-flex flex-wrap gap-2 justify-content-center">
-            <Button
-              size="sm"
-              variant={selectedTopic === 'all' ? 'success' : 'outline-success'}
-              onClick={() => setSelectedTopic('all')}
-            >
-              Semua Topik
-            </Button>
-            {topics.map((topic) => (
+        <Card className="mb-4 shadow-sm edu-surface-soft">
+          <Card.Body className="p-4">
+            <div className="edu-filter-label mb-2">Topik Artikel</div>
+            <div className="d-flex flex-wrap gap-2 justify-content-start">
               <Button
-                key={topic}
                 size="sm"
-                variant={selectedTopic === topic ? 'success' : 'outline-success'}
-                onClick={() => setSelectedTopic(topic)}
+                className={`btn-edu-filter${selectedTopic === 'all' ? ' is-active' : ''}`}
+                onClick={() => setSelectedTopic('all')}
               >
-                {topic}
+                Semua Topik
               </Button>
-            ))}
+              {topics.map((topic) => (
+                <Button
+                  key={topic}
+                  size="sm"
+                  className={`btn-edu-filter${selectedTopic === topic ? ' is-active' : ''}`}
+                  onClick={() => setSelectedTopic(topic)}
+                >
+                  {topic}
+                </Button>
+              ))}
+            </div>
           </Card.Body>
         </Card>
       )}
 
+      <h2 className="visually-hidden">Daftar Artikel</h2>
       {loading ? (
         <div className="text-center py-5">
-          <Spinner animation="border" variant="success" />
+          <Spinner animation="border" className="edu-spinner" />
         </div>
       ) : (
         <Articles articles={filteredArticles} />

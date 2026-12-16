@@ -4,20 +4,22 @@ import Navbar from 'react-bootstrap/Navbar';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import { Link, NavLink } from 'react-router-dom';
+import { useSiteTexts } from '../../context/useSiteTexts.js';
 
 function Wrap({ children, name }) {
+  const { footer } = useSiteTexts();
+
   return (
     <div className="d-flex flex-column min-vh-100">
       <Navbar
         collapseOnSelect
         expand="lg"
         fixed="top"
-        bg="light"
-        data-bs-theme="light"
-        className="py-3 shadow-sm"
+        data-bs-theme="dark"
+        className="py-3 edu-navbar"
       >
         <Container>
-          <Navbar.Brand as={Link} to="/" className="fw-bold fs-4 text-success">
+          <Navbar.Brand as={Link} to="/" className="edu-navbar-brand">
             {name}
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="main-navbar" />
@@ -46,7 +48,7 @@ function Wrap({ children, name }) {
         </Container>
       </Navbar>
 
-      <main className="flex-grow-1" style={{ paddingTop: '96px' }}>
+      <main className="flex-grow-1" style={{ paddingTop: '92px' }}>
         <Container>
           <Row className="justify-content-center">
             <Col xs={12}>{children}</Col>
@@ -54,50 +56,48 @@ function Wrap({ children, name }) {
         </Container>
       </main>
 
-      <footer className="bg-light text-dark mt-5 py-4 border-top">
+      <footer className="edu-footer mt-5 py-5">
         <Container>
           <Row className="g-4">
             <Col md={4}>
-              <h5 className="text-dark fw-bold">{name}</h5>
-              <p className="text-muted small mb-0">
-                Wisata edukasi alam, pertanian organik, kuliner tradisional, dan pemberdayaan UMKM
-                masyarakat desa.
-              </p>
+              <h2 className="edu-footer-title">{name}</h2>
+              <p className="mb-0">{footer.tagline}</p>
             </Col>
             <Col md={4}>
-              <h5 className="text-dark fw-bold">Navigasi</h5>
-              <ul className="list-unstyled small mb-0 d-flex flex-wrap gap-3">
+              <h2 className="edu-footer-title">Navigasi</h2>
+              <ul className="list-unstyled mb-0 d-flex flex-wrap gap-3">
                 <li>
-                  <Link to="/produk" className="text-decoration-none text-success">
+                  <Link to="/produk" className="edu-footer-link">
                     Produk
                   </Link>
                 </li>
                 <li>
-                  <Link to="/artikel" className="text-decoration-none text-success">
+                  <Link to="/artikel" className="edu-footer-link">
                     Artikel
                   </Link>
                 </li>
                 <li>
-                  <Link to="/tentang" className="text-decoration-none text-success">
+                  <Link to="/tentang" className="edu-footer-link">
                     Tentang
                   </Link>
                 </li>
                 <li>
-                  <Link to="/alamat" className="text-decoration-none text-success">
+                  <Link to="/alamat" className="edu-footer-link">
                     Alamat
                   </Link>
                 </li>
                 <li>
-                  <Link to="/kemitraan" className="text-decoration-none text-success">
+                  <Link to="/kemitraan" className="edu-footer-link">
                     Kemitraan
                   </Link>
                 </li>
               </ul>
             </Col>
             <Col md={4}>
-              <h5 className="text-dark fw-bold">Kontak & Lokasi</h5>
-              <p className="text-muted small mb-0">
-                Kawasan Eduwisata Belik Ayu &middot; Buka setiap hari 08.00 - 17.00 WIB
+              <h2 className="edu-footer-title">Kontak &amp; Lokasi</h2>
+              <p className="mb-2">{footer.contactInfo}</p>
+              <p className="edu-footer-copyright mb-0">
+                &copy; {new Date().getFullYear()} {name}
               </p>
             </Col>
           </Row>

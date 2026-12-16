@@ -1,0 +1,654 @@
+:root {
+  /* Token font tunggal sesuai Plan/tipographyplan.md */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  /* Token warna palet brand website (mempertahankan peran token tipografi) */
+  --color-magenta: #8c4a7e;
+  --color-plum: #2d4f3c;
+  --color-cta: #d98e04;
+  --color-cta-hover: #bf7b03;
+  --color-ink: #262220;
+  --color-gray-dark: #453f3c;
+  --color-muted: #655d58;
+  --color-placeholder: #9e958e;
+  --color-white: #ffffff;
+  --color-bg: #faf7f2;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f2ece1;
+  --color-border: #e4ddd1;
+  --color-border-strong: rgba(45, 79, 60, 0.22);
+
+  /* Token skala ukuran (basis 16px) */
+  --text-badge: 0.6875rem; /* 11px */
+  --text-caption: 0.75rem; /* 12px */
+  --text-meta: 0.8125rem; /* 13px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-body-sm: 0.9375rem; /* 15px */
+  --text-body: 1rem; /* 16px */
+  --text-body-lg: 1.0625rem; /* 17px */
+  --text-card-title: 1.125rem; /* 18px */
+  --text-h2-sm: 1.25rem; /* 20px */
+  --text-h2: 1.5rem; /* 24px */
+  --text-h1: 1.875rem; /* 30px */
+
+  /* Override variabel Bootstrap */
+  --bs-body-bg: var(--color-bg);
+  --bs-body-color: var(--color-ink);
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-font-size: var(--text-body);
+  --bs-body-line-height: 1.6;
+  --bs-heading-color: var(--color-ink);
+  --bs-link-color: var(--color-plum);
+  --bs-link-hover-color: var(--color-magenta);
+  --bs-border-color: var(--color-border);
+  --bs-success: #2d4f3c;
+  --bs-success-rgb: 45, 79, 60;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.6;
+  letter-spacing: normal;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tanpa italic di antarmuka */
+em,
+i,
+cite,
+dfn,
+var {
+  font-style: normal;
+}
+
+/* H1 — judul halaman: 30px, weight 800, ink, lh 1.32, Title Case, rata kiri */
+h1,
+.h1,
+.edu-h1 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h1);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: normal;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+/* H2 — dua varian resmi (marketing & konten) + varian kecil form/CTA */
+h2,
+.h2,
+.edu-h2-marketing {
+  font-family: var(--font-sans);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: var(--color-magenta);
+}
+
+.edu-h2-content {
+  font-family: var(--font-sans);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.edu-h2-sm {
+  font-family: var(--font-sans);
+  font-size: var(--text-h2-sm);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: normal;
+  color: var(--color-magenta);
+}
+
+/* H3 — judul kartu dan subsection: 18px, weight 700, magenta, lh 1.4, rata kiri */
+h3,
+.h3,
+.edu-card-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-card-title);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--color-magenta);
+  text-align: left;
+}
+
+/* Responsif (<768px) */
+@media (max-width: 767.98px) {
+  h1,
+  .h1,
+  .edu-h1 {
+    font-size: 1.5625rem; /* 25px */
+  }
+
+  h2,
+  .h2,
+  .edu-h2-marketing,
+  .edu-h2-content {
+    font-size: 1.3125rem; /* 21px */
+  }
+
+  .edu-h2-sm {
+    font-size: var(--text-card-title); /* 18px */
+  }
+
+  h3,
+  .h3,
+  .edu-card-title {
+    font-size: var(--text-card-title); /* 18px */
+  }
+}
+
+/* Body & teks pendukung */
+p,
+li {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+p {
+  margin-bottom: 1rem;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+.edu-section-subtitle {
+  font-size: var(--text-body-sm);
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.edu-card-desc {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.edu-quote-text {
+  font-size: var(--text-body-sm);
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--color-gray-dark);
+}
+
+.edu-meta {
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.edu-caption,
+.small,
+small {
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+/* Eyebrow / kicker */
+.edu-eyebrow {
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-plum);
+}
+
+.edu-eyebrow-pill {
+  display: inline-block;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-plum);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+/* Artikel / konten bacaan panjang */
+.edu-prose {
+  max-width: 68ch;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.edu-prose p {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  margin-bottom: 1.15rem;
+}
+
+.edu-prose ul,
+.edu-prose ol {
+  text-align: left;
+  margin-bottom: 1.15rem;
+  padding-left: 1.35rem;
+}
+
+.edu-prose li {
+  font-size: var(--text-body);
+  line-height: 1.6;
+  margin-bottom: 0.4rem;
+}
+
+.edu-prose h2 {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink);
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.edu-prose h3 {
+  font-size: var(--text-card-title);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-magenta);
+  margin-top: 1.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.edu-prose h2:first-child,
+.edu-prose h3:first-child {
+  margin-top: 0;
+}
+
+/* Badge & label */
+.edu-badge-promo {
+  display: inline-block;
+  background-color: var(--color-magenta) !important;
+  color: var(--color-white) !important;
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.edu-badge-official {
+  display: inline-block;
+  background-color: var(--color-plum) !important;
+  color: var(--color-white) !important;
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.edu-filter-label {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.edu-spec-label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.edu-spec-value {
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+
+.edu-stat-number {
+  font-size: var(--text-h2-sm);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-magenta);
+}
+
+/* Input Formulir (minimal 16px di mobile) */
+.form-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+input,
+select,
+textarea,
+.form-control,
+.form-select {
+  font-family: var(--font-sans);
+  font-size: var(--text-body) !important;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.form-control::placeholder {
+  color: var(--color-placeholder);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-magenta);
+  box-shadow: 0 0 0 0.2rem rgba(140, 74, 126, 0.2);
+}
+
+/* Fokus keyboard terlihat jelas */
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--color-cta);
+  outline-offset: 2px;
+}
+
+/* Navbar (#2D4F3C, menu 18px weight 400, active bold + underline) */
+.edu-navbar {
+  background-color: var(--color-plum) !important;
+  border-bottom: 3px solid var(--color-cta);
+  box-shadow: 0 4px 16px rgba(38, 34, 32, 0.14);
+}
+
+.edu-navbar-brand {
+  font-family: var(--font-sans);
+  font-size: var(--text-card-title);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: var(--color-bg) !important;
+  text-decoration: none;
+}
+
+.edu-navbar-brand:hover {
+  color: var(--color-bg) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.edu-navbar .nav-link {
+  font-family: var(--font-sans);
+  font-size: var(--text-card-title);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--color-bg) !important;
+  padding: 0.45rem 0.75rem !important;
+  text-decoration: none;
+}
+
+.edu-navbar .nav-link:hover {
+  color: var(--color-bg) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.edu-navbar .nav-link.active {
+  font-weight: 700;
+  color: var(--color-bg) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--color-cta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Footer (#2D4F3C, judul kolom 18px bold, link & tagline 15-16px weight 400) */
+.edu-footer {
+  background-color: var(--color-plum);
+  color: var(--color-bg);
+  border-top: 4px solid var(--color-magenta);
+}
+
+.edu-footer-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-card-title);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--color-bg);
+  margin-bottom: 0.75rem;
+}
+
+.edu-footer p,
+.edu-footer li {
+  color: rgba(250, 247, 242, 0.88);
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.edu-footer-link {
+  font-size: var(--text-body-sm);
+  font-weight: 400;
+  color: var(--color-bg);
+  text-decoration: none;
+}
+
+.edu-footer-link:hover {
+  color: var(--color-cta);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.edu-footer-copyright {
+  font-size: var(--text-meta);
+  font-weight: 400;
+  color: rgba(250, 247, 242, 0.75);
+}
+
+/* Tombol & Link Aksi (Title Case — tidak pernah uppercase) */
+.btn {
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.btn-edu-cta {
+  background-color: var(--color-cta) !important;
+  border-color: var(--color-cta) !important;
+  color: var(--color-ink) !important;
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-edu-cta:hover,
+.btn-edu-cta:focus-visible,
+.btn-edu-cta:active {
+  background-color: var(--color-magenta) !important;
+  border-color: var(--color-magenta) !important;
+  color: var(--color-white) !important;
+}
+
+.btn-edu-outline {
+  background-color: transparent !important;
+  border: 1.5px solid var(--color-plum) !important;
+  color: var(--color-plum) !important;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-edu-outline:hover,
+.btn-edu-outline:focus-visible {
+  background-color: var(--color-plum) !important;
+  border-color: var(--color-plum) !important;
+  color: var(--color-white) !important;
+}
+
+.btn-edu-filter {
+  background-color: var(--color-surface) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  color: var(--color-magenta) !important;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+}
+
+.btn-edu-filter:hover {
+  border-color: var(--color-plum) !important;
+  color: var(--color-plum) !important;
+}
+
+.btn-edu-filter.is-active {
+  background-color: var(--color-plum) !important;
+  border-color: var(--color-plum) !important;
+  color: var(--color-white) !important;
+  font-weight: 700;
+}
+
+.edu-action-link {
+  color: var(--color-plum) !important;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.edu-action-link:hover {
+  color: var(--color-magenta) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+
+/* Permukaan Kartu & Kontainer */
+.edu-surface-card {
+  background-color: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-ink);
+}
+
+.edu-surface-soft {
+  background-color: var(--color-surface-soft) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-ink);
+}
+
+.edu-accent-border-start {
+  border-left: 4px solid var(--color-magenta) !important;
+}
+
+.edu-price {
+  color: var(--color-plum);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+}
+
+.edu-price-detail {
+  color: var(--color-plum);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.edu-spinner {
+  color: var(--color-plum) !important;
+}
+
+/* Hero Carousel */
+.edu-carousel-item {
+  position: relative;
+}
+
+.edu-carousel-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(38, 34, 32, 0.78) 0%,
+    rgba(38, 34, 32, 0.25) 55%,
+    rgba(38, 34, 32, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+.edu-carousel-caption {
+  z-index: 2;
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: left;
+  background: rgba(45, 79, 60, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-left: 4px solid var(--color-cta);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+
+.edu-carousel-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: normal;
+  color: var(--color-white);
+  margin-bottom: 0.35rem;
+}
+
+.edu-carousel-caption p {
+  color: var(--color-bg);
+  font-size: var(--text-body-sm);
+  line-height: 1.55;
+  margin-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+  .edu-carousel-title {
+    font-size: var(--text-h2-sm);
+  }
+}
+
+.edu-section-block {
+  margin-top: 2rem;
+}
+
+.edu-section-block:first-child {
+  margin-top: 0;
+}
