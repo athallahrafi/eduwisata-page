@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import Alert from 'react-bootstrap/Alert';
 import Badge from 'react-bootstrap/Badge';
 import Button from 'react-bootstrap/Button';
@@ -106,7 +107,11 @@ function ArticleDetailPage() {
 
             <div
               className="article-full-content edu-prose"
-              dangerouslySetInnerHTML={{ __html: article.content || '' }}
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(article.content || '', {
+                  FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'],
+                }),
+              }}
             />
 
             {Array.isArray(article.tags) && article.tags.length > 0 && (

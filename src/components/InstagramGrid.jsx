@@ -19,7 +19,7 @@ export default function InstagramGrid({ posts = [] }) {
             key={post.id}
             href={href}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="edu-ig-tile"
             aria-label={captionText}
           >

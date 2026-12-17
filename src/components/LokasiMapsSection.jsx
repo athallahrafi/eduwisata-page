@@ -9,6 +9,8 @@ import './LokasiMapsSection.css';
 
 const DEFAULT_CENTER = [-7.9815444, 110.4883077];
 const DEFAULT_ZOOM = 15;
+const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+const API_ROOT = RAW_BASE_URL.replace(/\/api\/v1$/, '');
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -22,7 +24,7 @@ function escapeHtml(value) {
 function getSafeUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return '';
   const trimmed = rawUrl.trim();
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
@@ -53,7 +55,7 @@ function buildPopupHtml(store) {
     <div class="edu-popup-card">
       ${
         safePhoto
-          ? `<img src="${escapeHtml(safePhoto)}" alt="${safeName}" class="edu-popup-img" onerror="this.style.display='none'" />`
+          ? `<img src="${escapeHtml(safePhoto)}" alt="${safeName}" class="edu-popup-img" />`
           : ''
       }
       <span class="edu-popup-badge">Lokasi Resmi</span>
@@ -91,7 +93,7 @@ function TeardropPin({ number, selected = false }) {
 }
 
 async function fetchStoresData(signal) {
-  const response = await fetch('/api/stores', { signal });
+  const response = await fetch(`${API_ROOT}/api/stores`, { signal });
   let json;
   try {
     json = await response.json();
@@ -182,6 +184,19 @@ function LokasiMapsSection() {
     }).addTo(map);
 
     const layerGroup = L.layerGroup().addTo(map);
+    map.on('popupopen', (event) => {
+      const popupEl = event.popup?.getElement?.();
+      const img = popupEl?.querySelector?.('.edu-popup-img');
+      if (img) {
+        img.addEventListener(
+          'error',
+          () => {
+            img.style.display = 'none';
+          },
+          { once: true },
+        );
+      }
+    });
     mapRef.current = map;
     markerLayerRef.current = layerGroup;
 

@@ -89,7 +89,7 @@ export default function InstagramSection({ limit = 5 }) {
           <a
             href={profile.profileUrl || `https://www.instagram.com/${profile.username}/`}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="edu-ig-follow-btn"
           >
             Follow
