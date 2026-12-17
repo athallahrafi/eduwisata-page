@@ -36,6 +36,7 @@ function normalizeAppearance(data) {
           alt: slide.alt || slide.title || `Slide ${idx + 1}`,
           title: slide.title || 'Eduwisata Belik Ayu',
           description: slide.description || '',
+          href: typeof slide.href === 'string' && slide.href.trim() ? slide.href.trim() : '',
         };
       })
     : DEFAULT_APPEARANCE.carousel;

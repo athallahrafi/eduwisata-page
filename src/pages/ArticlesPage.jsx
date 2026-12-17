@@ -1,17 +1,55 @@
 import { useEffect, useMemo, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
-import Card from 'react-bootstrap/Card';
 import Spinner from 'react-bootstrap/Spinner';
-import Articles from '../assets/Elements/Articels.jsx';
-import PageCover from '../components/PageCover.jsx';
+import ArticleCard from '../components/ArticleCard.jsx';
+import BreadcrumbNav from '../components/BreadcrumbNav.jsx';
+import PageBanner from '../components/PageBanner.jsx';
 import { useSiteTexts } from '../context/useSiteTexts.js';
 import { publicApi } from '../services/publicApi.js';
+
+function AllTopicsIcon() {
+  return (
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+    </svg>
+  );
+}
+
+function TopicTagIcon() {
+  return (
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+      <circle cx="7.5" cy="7.5" r="1" fill="currentColor" />
+    </svg>
+  );
+}
 
 function ArticlesPage() {
   const { articles: articleTexts } = useSiteTexts();
   const [articles, setArticles] = useState([]);
   const [selectedTopic, setSelectedTopic] = useState('all');
+  const [viewMode, setViewMode] = useState('grid');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -38,8 +76,13 @@ function ArticlesPage() {
     };
   }, []);
 
-  const topics = useMemo(() => {
-    return Array.from(new Set(articles.map((a) => a.topic).filter(Boolean)));
+  const topicStats = useMemo(() => {
+    const counts = new Map();
+    for (const article of articles) {
+      if (!article.topic) continue;
+      counts.set(article.topic, (counts.get(article.topic) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
   }, [articles]);
 
   const filteredArticles = useMemo(() => {
@@ -48,55 +91,117 @@ function ArticlesPage() {
   }, [articles, selectedTopic]);
 
   return (
-    <div className="pb-3">
-      <PageCover pageKey="articles" alt={articleTexts.pageTitle} />
-      <div className="mb-4">
-        <h1 className="edu-h1 mb-2">{articleTexts.pageTitle}</h1>
-        <p className="edu-section-subtitle mb-0">{articleTexts.pageSubtitle}</p>
-      </div>
+    <>
+      <PageBanner pageKey="articles" alt={articleTexts.pageTitle} />
 
-      {error && (
-        <Alert variant="warning" className="mb-4">
-          {error}
-        </Alert>
-      )}
+      <section className="edu-category-bar" aria-label="Filter topik artikel">
+        <button
+          type="button"
+          className={`edu-category-bar-item${selectedTopic === 'all' ? ' is-active' : ''}`}
+          aria-pressed={selectedTopic === 'all'}
+          onClick={() => setSelectedTopic('all')}
+        >
+          <span className="edu-category-bar-icon">
+            <AllTopicsIcon />
+          </span>
+          <span className="edu-category-bar-content">
+            <span className="edu-category-bar-label">Semua Topik</span>
+            <span className="edu-category-bar-count">{articles.length} artikel</span>
+          </span>
+        </button>
 
-      {topics.length > 0 && (
-        <Card className="mb-4 shadow-sm edu-surface-soft">
-          <Card.Body className="p-4">
-            <div className="edu-filter-label mb-2">Topik Artikel</div>
-            <div className="d-flex flex-wrap gap-2 justify-content-start">
-              <Button
-                size="sm"
-                className={`btn-edu-filter${selectedTopic === 'all' ? ' is-active' : ''}`}
-                onClick={() => setSelectedTopic('all')}
-              >
-                Semua Topik
-              </Button>
-              {topics.map((topic) => (
-                <Button
-                  key={topic}
-                  size="sm"
-                  className={`btn-edu-filter${selectedTopic === topic ? ' is-active' : ''}`}
-                  onClick={() => setSelectedTopic(topic)}
-                >
-                  {topic}
-                </Button>
-              ))}
-            </div>
-          </Card.Body>
-        </Card>
-      )}
+        {topicStats.map((topic) => (
+          <button
+            key={topic.name}
+            type="button"
+            className={`edu-category-bar-item${selectedTopic === topic.name ? ' is-active' : ''}`}
+            aria-pressed={selectedTopic === topic.name}
+            onClick={() => setSelectedTopic(topic.name)}
+          >
+            <span className="edu-category-bar-icon">
+              <TopicTagIcon />
+            </span>
+            <span className="edu-category-bar-content">
+              <span className="edu-category-bar-label">{topic.name}</span>
+              <span className="edu-category-bar-count">{topic.count} artikel</span>
+            </span>
+          </button>
+        ))}
+      </section>
 
-      <h2 className="visually-hidden">Daftar Artikel</h2>
-      {loading ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" className="edu-spinner" />
+      <div className="pb-3">
+        <BreadcrumbNav items={[{ label: 'Home', to: '/' }, { label: 'Artikel' }]} />
+
+        <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div>
+            <h1 className="edu-h1 mb-1">{articleTexts.pageTitle}</h1>
+            <p className="edu-section-subtitle mb-0">{articleTexts.pageSubtitle}</p>
+          </div>
+
+          <div className="d-inline-flex gap-2" role="group" aria-label="Pilih tampilan daftar artikel">
+            <Button
+              size="sm"
+              className={`btn-edu-filter d-inline-flex align-items-center gap-1${viewMode === 'grid' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'grid'}
+              onClick={() => setViewMode('grid')}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+              <span>Grid</span>
+            </Button>
+            <Button
+              size="sm"
+              className={`btn-edu-filter d-inline-flex align-items-center gap-1${viewMode === 'list' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+              <span>Daftar</span>
+            </Button>
+          </div>
         </div>
-      ) : (
-        <Articles articles={filteredArticles} />
-      )}
-    </div>
+
+        {error && (
+          <Alert variant="warning" className="mb-4">
+            {error}
+          </Alert>
+        )}
+
+        <h2 className="visually-hidden">Daftar Artikel</h2>
+        {loading ? (
+          <div className="text-center py-5">
+            <Spinner animation="border" className="edu-spinner" />
+          </div>
+        ) : filteredArticles.length === 0 ? (
+          <p className="edu-section-subtitle py-4">Belum ada artikel yang dipublikasikan.</p>
+        ) : (
+          <div
+            className={
+              viewMode === 'grid' ? 'edu-article-grid--vertical' : 'edu-article-grid--list'
+            }
+          >
+            {filteredArticles.map((article) => (
+              <ArticleCard
+                key={article.id || article.slug || article.title}
+                article={article}
+                variant={viewMode === 'grid' ? 'vertical' : 'horizontal'}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

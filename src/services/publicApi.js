@@ -36,7 +36,9 @@ export const publicApi = {
   getTestimonials: () => fetchPublic('/public/testimonials'),
   getPageTexts: () => fetchPublic('/public/page-texts'),
   getAppearance: () => fetchPublic('/public/appearance'),
-}
+  getPartners: () => fetchPublic('/public/partners'),
+  getFooterSocials: () => fetchPublic('/public/footer-socials'),
+};
 
 export const formatRupiah = (amount) => {
   return new Intl.NumberFormat('id-ID', {

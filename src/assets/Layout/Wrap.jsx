@@ -1,13 +1,51 @@
-import Container from 'react-bootstrap/Container';
+import { useEffect, useState } from 'react';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import { Link, NavLink } from 'react-router-dom';
-import { useSiteTexts } from '../../context/useSiteTexts.js';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import SiteFooter from '../../components/SiteFooter';
+import logoEduwisata from '../eduwisata.png';
+
+const HEADER_HEIGHT_PX = 64;
+const TOP_MEDIA_PATHS = new Set(['/', '/produk', '/artikel', '/tentang', '/kemitraan']);
+
+function normalizePathname(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+}
 
 function Wrap({ children, name }) {
-  const { footer } = useSiteTexts();
+  const { pathname } = useLocation();
+  const normalizedPath = normalizePathname(pathname);
+  const hasTopMedia = TOP_MEDIA_PATHS.has(normalizedPath);
+
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const [menuExpanded, setMenuExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!hasTopMedia) return undefined;
+
+    const updateScrollState = () => {
+      const heroEl = document.querySelector('.edu-hero-bleed, .edu-banner-bleed');
+      if (heroEl) {
+        const rect = heroEl.getBoundingClientRect();
+        setScrolledPastHero(rect.bottom <= HEADER_HEIGHT_PX);
+      } else {
+        setScrolledPastHero(window.scrollY > HEADER_HEIGHT_PX);
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(updateScrollState);
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', updateScrollState);
+      window.removeEventListener('resize', updateScrollState);
+    };
+  }, [hasTopMedia, normalizedPath]);
+
+  const isOverHero = hasTopMedia && !scrolledPastHero && !menuExpanded;
 
   return (
     <div className="d-flex flex-column min-vh-100">
@@ -15,16 +53,23 @@ function Wrap({ children, name }) {
         collapseOnSelect
         expand="lg"
         fixed="top"
-        data-bs-theme="dark"
-        className="py-3 edu-navbar"
+        expanded={menuExpanded}
+        onToggle={(nextExpanded) => setMenuExpanded(nextExpanded)}
+        className={`edu-navbar${isOverHero ? ' edu-navbar--over-hero' : ''}`}
       >
-        <Container>
-          <Navbar.Brand as={Link} to="/" className="edu-navbar-brand">
-            {name}
+        <div className="edu-container d-flex flex-wrap align-items-center justify-content-between">
+          <Navbar.Brand
+            as={Link}
+            to="/"
+            className="edu-navbar-brand"
+            onClick={() => setMenuExpanded(false)}
+          >
+            <img src={logoEduwisata} alt="" className="edu-navbar-logo" aria-hidden="true" />
+            <span>{name}</span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="main-navbar" />
           <Navbar.Collapse id="main-navbar">
-            <Nav className="ms-auto gap-lg-2">
+            <Nav className="ms-auto gap-lg-1">
               <Nav.Link as={NavLink} to="/" end>
                 Home
               </Nav.Link>
@@ -45,64 +90,14 @@ function Wrap({ children, name }) {
               </Nav.Link>
             </Nav>
           </Navbar.Collapse>
-        </Container>
+        </div>
       </Navbar>
 
-      <main className="flex-grow-1" style={{ paddingTop: '92px' }}>
-        <Container>
-          <Row className="justify-content-center">
-            <Col xs={12}>{children}</Col>
-          </Row>
-        </Container>
+      <main className="flex-grow-1 edu-main-offset">
+        <div className="edu-container">{children}</div>
       </main>
 
-      <footer className="edu-footer mt-5 py-5">
-        <Container>
-          <Row className="g-4">
-            <Col md={4}>
-              <h2 className="edu-footer-title">{name}</h2>
-              <p className="mb-0">{footer.tagline}</p>
-            </Col>
-            <Col md={4}>
-              <h2 className="edu-footer-title">Navigasi</h2>
-              <ul className="list-unstyled mb-0 d-flex flex-wrap gap-3">
-                <li>
-                  <Link to="/produk" className="edu-footer-link">
-                    Produk
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/artikel" className="edu-footer-link">
-                    Artikel
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/tentang" className="edu-footer-link">
-                    Tentang
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/alamat" className="edu-footer-link">
-                    Alamat
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/kemitraan" className="edu-footer-link">
-                    Kemitraan
-                  </Link>
-                </li>
-              </ul>
-            </Col>
-            <Col md={4}>
-              <h2 className="edu-footer-title">Kontak &amp; Lokasi</h2>
-              <p className="mb-2">{footer.contactInfo}</p>
-              <p className="edu-footer-copyright mb-0">
-                &copy; {new Date().getFullYear()} {name}
-              </p>
-            </Col>
-          </Row>
-        </Container>
-      </footer>
+      <SiteFooter name={name} />
     </div>
   );
 }

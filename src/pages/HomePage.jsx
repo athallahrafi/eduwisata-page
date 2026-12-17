@@ -3,20 +3,17 @@ import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Spinner from 'react-bootstrap/Spinner';
 import { Link } from 'react-router-dom';
-import Carousel from '../assets/Layout/Carousel.jsx';
-import Showcase from '../assets/Layout/Showcase.jsx';
-import Cards from '../assets/Elements/Cards.jsx';
-import TitleSection from '../assets/Layout/TitleSection.jsx';
-import Articles from '../assets/Elements/Articels.jsx';
-import TestimoniLayout from '../assets/Layout/TestimoniLayout.jsx';
 import Testimoni from '../assets/Elements/Testimoni.jsx';
-import { useSiteAppearance } from '../context/useSiteAppearance.js';
+import TestimoniLayout from '../assets/Layout/TestimoniLayout.jsx';
+import ArticleCard from '../components/ArticleCard.jsx';
+import HeroCarousel from '../components/HeroCarousel.jsx';
+import ProductCard from '../components/ProductCard.jsx';
+import TrustBar from '../components/TrustBar.jsx';
 import { useSiteTexts } from '../context/useSiteTexts.js';
 import { publicApi } from '../services/publicApi.js';
 
 function HomePage() {
   const { home } = useSiteTexts();
-  const { carousel } = useSiteAppearance();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [articles, setArticles] = useState([]);
@@ -54,19 +51,19 @@ function HomePage() {
   }, []);
 
   const filteredProducts = useMemo(() => {
-    if (selectedCategorySlug === 'all') return products;
-    return products.filter((p) => p.category?.slug === selectedCategorySlug);
+    const list =
+      selectedCategorySlug === 'all'
+        ? products
+        : products.filter((p) => p.category?.slug === selectedCategorySlug);
+    return list.slice(0, 8);
   }, [products, selectedCategorySlug]);
 
   return (
     <>
-      {carousel.length > 0 && (
-        <div>
-          <Carousel images={carousel} />
-        </div>
-      )}
+      <HeroCarousel />
+      <TrustBar />
 
-      <div className="pt-4 pb-1">
+      <div className="mb-2">
         <h1 className="edu-h1 mb-1">{home.pageTitle}</h1>
         <p className="edu-section-subtitle mb-0">{home.pageSubtitle}</p>
       </div>
@@ -77,16 +74,16 @@ function HomePage() {
         </Alert>
       )}
 
-      <section className="edu-section-block pt-2">
-        <div className="d-flex justify-content-between align-items-end flex-wrap gap-2">
-          <TitleSection props="Produk Kami" />
-          <Button as={Link} to="/produk" className="btn-edu-outline" size="sm">
+      <section className="edu-home-section">
+        <div className="edu-section-header">
+          <h2 className="edu-h2-marketing mb-0">Produk Kami</h2>
+          <Link to="/produk" className="edu-action-link">
             Lihat Semua Produk &rarr;
-          </Button>
+          </Link>
         </div>
 
         {categories.length > 0 && (
-          <div className="d-flex flex-wrap gap-2 justify-content-start my-3">
+          <div className="d-flex flex-wrap gap-2 justify-content-start mb-4">
             <Button
               size="sm"
               className={`btn-edu-filter${selectedCategorySlug === 'all' ? ' is-active' : ''}`}
@@ -114,40 +111,51 @@ function HomePage() {
         ) : filteredProducts.length === 0 ? (
           <p className="edu-section-subtitle py-4">Belum ada produk pada kategori ini.</p>
         ) : (
-          <Showcase>
+          <div className="edu-product-grid edu-product-grid--4">
             {filteredProducts.map((product) => (
-              <Cards key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} />
             ))}
-          </Showcase>
+          </div>
         )}
       </section>
 
       {!loading && testimonialsVisible && testimonials.length > 0 && (
-        <section className="edu-section-block">
-          <TitleSection props="Testimoni" />
-          <div className="mt-3">
-            <TestimoniLayout>
-              {testimonials.map((item) => (
-                <Testimoni key={item.id} testimonial={item} />
-              ))}
-            </TestimoniLayout>
+        <section className="edu-home-section">
+          <div className="edu-section-header">
+            <h2 className="edu-h2-marketing mb-0">Testimoni Pengunjung</h2>
           </div>
+          <TestimoniLayout>
+            {testimonials.map((item) => (
+              <Testimoni key={item.id} testimonial={item} />
+            ))}
+          </TestimoniLayout>
         </section>
       )}
 
-      <section className="edu-section-block pt-2">
-        <div className="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
-          <TitleSection props="Artikel Terbaru" />
-          <Button as={Link} to="/artikel" className="btn-edu-outline" size="sm">
+      <section className="edu-home-section">
+        <div className="edu-section-header">
+          <h2 className="edu-h2-marketing mb-0">Artikel Terbaru</h2>
+          <Link to="/artikel" className="edu-action-link">
             Lihat Semua Artikel &rarr;
-          </Button>
+          </Link>
         </div>
+
         {loading ? (
           <div className="text-center py-5">
             <Spinner animation="border" className="edu-spinner" />
           </div>
+        ) : articles.length === 0 ? (
+          <p className="edu-section-subtitle py-4">Belum ada artikel yang dipublikasikan.</p>
         ) : (
-          <Articles articles={articles} />
+          <div className="edu-article-grid--horizontal">
+            {articles.slice(0, 4).map((article) => (
+              <ArticleCard
+                key={article.id || article.slug || article.title}
+                article={article}
+                variant="horizontal"
+              />
+            ))}
+          </div>
         )}
       </section>
     </>

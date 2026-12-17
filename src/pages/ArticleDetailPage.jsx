@@ -5,6 +5,8 @@ import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
 import Spinner from 'react-bootstrap/Spinner';
 import { Link, useParams } from 'react-router-dom';
+import fallbackArticleImg from '../assets/Images/landscape2.jpeg';
+import BreadcrumbNav from '../components/BreadcrumbNav.jsx';
 import { formatDate, publicApi } from '../services/publicApi.js';
 
 function ArticleDetailPage() {
@@ -48,7 +50,8 @@ function ArticleDetailPage() {
 
   if (error || !article) {
     return (
-      <div className="py-5 text-center">
+      <div className="pt-4 pb-5">
+        <BreadcrumbNav items={[{ label: 'Home', to: '/' }, { label: 'Artikel', to: '/artikel' }, { label: 'Tidak Ditemukan' }]} />
         <Alert variant="warning" className="mb-4">
           {error || 'Artikel tidak ditemukan.'}
         </Alert>
@@ -59,28 +62,34 @@ function ArticleDetailPage() {
     );
   }
 
-  const coverSrc =
-    article.coverImage || 'https://placehold.co/900x450/2D4F3C/FAF7F2?text=Artikel+Eduwisata';
+  const coverSrc = article.coverImage || fallbackArticleImg;
 
   return (
-    <div className="py-3">
-      <div className="mb-3">
-        <Button as={Link} to="/artikel" className="btn-edu-outline" size="sm">
-          &larr; Kembali ke Daftar Artikel
-        </Button>
-      </div>
+    <div className="pt-4 pb-3">
+      <BreadcrumbNav
+        items={[
+          { label: 'Home', to: '/' },
+          { label: 'Artikel', to: '/artikel' },
+          { label: article.title },
+        ]}
+      />
 
-      <Card className="shadow-sm edu-surface-card overflow-hidden mb-4">
+      <Card className="edu-surface-card overflow-hidden mb-4">
         <img
           src={coverSrc}
           alt={article.title}
           className="w-100"
           style={{ maxHeight: '420px', objectFit: 'cover' }}
+          onError={(event) => {
+            if (event.currentTarget.src !== fallbackArticleImg) {
+              event.currentTarget.src = fallbackArticleImg;
+            }
+          }}
         />
         <Card.Body className="p-4 p-md-5">
           <div className="mx-auto" style={{ maxWidth: '68ch' }}>
             <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-              <span className="edu-badge-promo">{article.topic || 'Artikel'}</span>
+              <span className="edu-badge-soft">{article.topic || 'Artikel'}</span>
               <div className="edu-caption">
                 Ditulis oleh <strong>{article.authorName || 'Admin Eduwisata'}</strong> &middot;{' '}
                 <span>{formatDate(article.publishedAt || article.createdAt)}</span>
