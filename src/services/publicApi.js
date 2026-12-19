@@ -1,8 +1,15 @@
+import { createFetchError } from './fetchError.js'
+
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:5000/api/v1'
 
 async function fetchPublic(path) {
-  const response = await fetch(`${API_BASE_URL}${path}`)
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`)
+  } catch (err) {
+    throw await createFetchError(err, API_BASE_URL)
+  }
   let json
   try {
     json = await response.json()

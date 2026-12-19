@@ -5,6 +5,7 @@ import Spinner from 'react-bootstrap/Spinner';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useSiteTexts } from '../context/useSiteTexts.js';
+import { createFetchError } from '../services/fetchError.js';
 import './LokasiMapsSection.css';
 
 const DEFAULT_CENTER = [-7.9815444, 110.4883077];
@@ -93,7 +94,16 @@ function TeardropPin({ number, selected = false }) {
 }
 
 async function fetchStoresData(signal) {
-  const response = await fetch(`${API_ROOT}/api/stores`, { signal });
+  let response;
+  try {
+    response = await fetch(`${API_ROOT}/api/stores`, { signal });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw await createFetchError(
+      err,
+      API_ROOT || (typeof window !== 'undefined' ? window.location.origin : ''),
+    );
+  }
   let json;
   try {
     json = await response.json();

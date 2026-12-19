@@ -1,8 +1,18 @@
+import { createFetchError } from './fetchError.js';
+
 const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
 const API_ROOT = rawBaseUrl.replace(/\/api\/v1$/, '');
 
 async function requestInstagramJson(path, fallbackMessage) {
-  const response = await fetch(`${API_ROOT}${path}`);
+  let response;
+  try {
+    response = await fetch(`${API_ROOT}${path}`);
+  } catch (err) {
+    throw await createFetchError(
+      err,
+      API_ROOT || (typeof window !== 'undefined' ? window.location.origin : ''),
+    );
+  }
   const json = await response.json().catch(() => null);
 
   if (!response.ok) {
