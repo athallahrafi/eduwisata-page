@@ -5,13 +5,22 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import SiteFooter from '../../components/SiteFooter';
 import logoEduwisata from '../eduwisata.png';
 
-const HEADER_HEIGHT_PX = 64;
+const HEADER_HEIGHT_PX = 68;
 const TOP_MEDIA_PATHS = new Set(['/', '/produk', '/artikel', '/tentang', '/kemitraan']);
 
 function normalizePathname(pathname) {
   if (!pathname || pathname === '/') return '/';
   return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/produk', label: 'Produk' },
+  { to: '/artikel', label: 'Artikel' },
+  { to: '/tentang', label: 'Tentang' },
+  { to: '/alamat', label: 'Alamat' },
+  { to: '/kemitraan', label: 'Kemitraan' },
+];
 
 function Wrap({ children, name }) {
   const { pathname } = useLocation();
@@ -65,29 +74,25 @@ function Wrap({ children, name }) {
             onClick={() => setMenuExpanded(false)}
           >
             <img src={logoEduwisata} alt="" className="edu-navbar-logo" aria-hidden="true" />
-            <span>{name}</span>
+            <span className="edu-navbar-brand-text">
+              <span className="edu-navbar-brand-name">{name}</span>
+              <span className="edu-navbar-brand-sub">Wisata Edukasi &amp; UMKM</span>
+            </span>
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="main-navbar" />
           <Navbar.Collapse id="main-navbar">
-            <Nav className="ms-auto gap-lg-1">
-              <Nav.Link as={NavLink} to="/" end>
-                Home
-              </Nav.Link>
-              <Nav.Link as={NavLink} to="/produk">
-                Produk
-              </Nav.Link>
-              <Nav.Link as={NavLink} to="/artikel">
-                Artikel
-              </Nav.Link>
-              <Nav.Link as={NavLink} to="/tentang">
-                Tentang
-              </Nav.Link>
-              <Nav.Link as={NavLink} to="/alamat">
-                Alamat
-              </Nav.Link>
-              <Nav.Link as={NavLink} to="/kemitraan">
-                Kemitraan
-              </Nav.Link>
+            <Nav className="ms-auto edu-navbar-nav">
+              {NAV_ITEMS.map((item) => (
+                <Nav.Link
+                  key={item.to}
+                  as={NavLink}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMenuExpanded(false)}
+                >
+                  {item.label}
+                </Nav.Link>
+              ))}
             </Nav>
           </Navbar.Collapse>
         </div>

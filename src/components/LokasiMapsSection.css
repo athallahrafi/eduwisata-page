@@ -51,6 +51,55 @@
   white-space: nowrap;
 }
 
+.lokasi-map-switcher {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 450;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(250, 247, 242, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: 0 6px 18px rgba(38, 34, 32, 0.16);
+}
+
+.lokasi-map-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-gray-dark);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lokasi-map-switcher-btn:hover {
+  background-color: rgba(45, 79, 60, 0.1);
+  color: var(--color-plum);
+}
+
+.lokasi-map-switcher-btn.is-active {
+  background-color: var(--color-plum);
+  color: var(--color-white);
+}
+
+.lokasi-map-switcher-btn.is-active:hover {
+  background-color: #233f2f;
+  color: var(--color-white);
+}
+
 .lokasi-map-overlay {
   position: absolute;
   inset: 0;
@@ -82,8 +131,8 @@
   font-weight: 700;
   font-size: var(--text-caption);
   line-height: 1;
-  border: 2px solid var(--color-white);
-  box-shadow: 0 3px 8px rgba(38, 34, 32, 0.35);
+  border: 2.5px solid var(--color-white);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
@@ -241,11 +290,21 @@
   }
 
   .lokasi-map-stats {
+    top: auto;
+    bottom: 24px;
+    left: 10px;
+    right: auto;
+    max-width: calc(100% - 20px);
+    padding: 6px 10px;
+  }
+
+  .lokasi-map-switcher {
     top: 10px;
-    left: 52px;
     right: 10px;
-    max-width: calc(100% - 62px);
-    padding: 8px 10px;
+  }
+
+  .lokasi-map-switcher-btn {
+    padding: 5px 9px;
   }
 
   .lokasi-map-stats-items {

@@ -9,7 +9,7 @@ import { createFetchError } from '../services/fetchError.js';
 import './LokasiMapsSection.css';
 
 const DEFAULT_CENTER = [-7.9815444, 110.4883077];
-const DEFAULT_ZOOM = 15;
+const DEFAULT_ZOOM = 16;
 const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
 const API_ROOT = RAW_BASE_URL.replace(/\/api\/v1$/, '');
 
@@ -124,6 +124,7 @@ function LokasiMapsSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedId, setSelectedId] = useState(null);
+  const [mapMode, setMapMode] = useState('satellite');
 
   const [geoLoading, setGeoLoading] = useState(false);
   const [geoNotice, setGeoNotice] = useState(null);
@@ -131,6 +132,8 @@ function LokasiMapsSection() {
   const mapSectionRef = useRef(null);
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
+  const satelliteGroupRef = useRef(null);
+  const streetLayerRef = useRef(null);
   const markerLayerRef = useRef(null);
   const markersByIdRef = useRef({});
 
@@ -187,11 +190,33 @@ function LokasiMapsSection() {
       scrollWheelZoom: true,
     });
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const satelliteImagery = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 19,
+        maxNativeZoom: 18,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+      },
+    );
+    const satelliteLabels = L.tileLayer(
+      'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 19,
+        maxNativeZoom: 18,
+        opacity: 0.9,
+        attribution: '',
+      },
+    );
+    const satelliteGroup = L.layerGroup([satelliteImagery, satelliteLabels]);
+    const streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    });
+
+    satelliteGroup.addTo(map);
+    satelliteGroupRef.current = satelliteGroup;
+    streetLayerRef.current = streetLayer;
 
     const layerGroup = L.layerGroup().addTo(map);
     map.on('popupopen', (event) => {
@@ -217,10 +242,27 @@ function LokasiMapsSection() {
     return () => {
       map.remove();
       mapRef.current = null;
+      satelliteGroupRef.current = null;
+      streetLayerRef.current = null;
       markerLayerRef.current = null;
       markersByIdRef.current = {};
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const satelliteGroup = satelliteGroupRef.current;
+    const streetLayer = streetLayerRef.current;
+    if (!map || !satelliteGroup || !streetLayer) return;
+
+    if (mapMode === 'satellite') {
+      if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+      if (!map.hasLayer(satelliteGroup)) satelliteGroup.addTo(map);
+    } else {
+      if (map.hasLayer(satelliteGroup)) map.removeLayer(satelliteGroup);
+      if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+    }
+  }, [mapMode]);
 
   useEffect(() => {
     if (!loading && mapRef.current) {
@@ -382,22 +424,77 @@ function LokasiMapsSection() {
         />
 
         {!loading && !error && (
-          <div className="lokasi-map-stats" aria-live="polite">
-            <div className="lokasi-map-stats-items">
-              <span className="lokasi-map-stat-item">
-                <span className="edu-dot edu-dot--brand" aria-hidden="true" />
-                <span className="edu-stat-number">{stores.length}</span>
-                <span className="edu-caption">Lokasi Eduwisata</span>
-              </span>
-              {cities.length > 0 && (
+          <>
+            <div className="lokasi-map-stats" aria-live="polite">
+              <div className="lokasi-map-stats-items">
                 <span className="lokasi-map-stat-item">
-                  <span className="edu-dot edu-dot--accent" aria-hidden="true" />
-                  <span className="edu-stat-number">{cities.length}</span>
-                  <span className="edu-caption">Wilayah</span>
+                  <span className="edu-dot edu-dot--brand" aria-hidden="true" />
+                  <span className="edu-stat-number">{stores.length}</span>
+                  <span className="edu-caption">Lokasi Eduwisata</span>
                 </span>
-              )}
+                {cities.length > 0 && (
+                  <span className="lokasi-map-stat-item">
+                    <span className="edu-dot edu-dot--accent" aria-hidden="true" />
+                    <span className="edu-stat-number">{cities.length}</span>
+                    <span className="edu-caption">Wilayah</span>
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+
+            <div
+              className="lokasi-map-switcher"
+              role="group"
+              aria-label="Pilih mode tampilan peta"
+            >
+              <button
+                type="button"
+                className={`lokasi-map-switcher-btn${mapMode === 'satellite' ? ' is-active' : ''}`}
+                aria-pressed={mapMode === 'satellite'}
+                onClick={() => setMapMode('satellite')}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span>Satelit</span>
+              </button>
+              <button
+                type="button"
+                className={`lokasi-map-switcher-btn${mapMode === 'street' ? ' is-active' : ''}`}
+                aria-pressed={mapMode === 'street'}
+                onClick={() => setMapMode('street')}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                  <line x1="8" y1="2" x2="8" y2="18" />
+                  <line x1="16" y1="6" x2="16" y2="22" />
+                </svg>
+                <span>Peta Jalan</span>
+              </button>
+            </div>
+          </>
         )}
 
         {loading && (

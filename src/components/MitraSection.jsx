@@ -4,11 +4,10 @@ import Form from 'react-bootstrap/Form';
 import Modal from 'react-bootstrap/Modal';
 import Spinner from 'react-bootstrap/Spinner';
 import { Link } from 'react-router-dom';
-import { DEFAULT_PARTNERS } from '../constants/defaultPartners.js';
 import { publicApi } from '../services/publicApi.js';
 
 export default function MitraSection() {
-  const [partners, setPartners] = useState(DEFAULT_PARTNERS);
+  const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showDetails, setShowDetails] = useState(false);
   const [selectedField, setSelectedField] = useState('all');
@@ -24,12 +23,11 @@ export default function MitraSection() {
       .getPartners()
       .then((res) => {
         if (!mounted) return;
-        if (Array.isArray(res?.items) && res.items.length > 0) {
-          setPartners(res.items);
-        }
+        setPartners(Array.isArray(res?.items) ? res.items : []);
       })
       .catch(() => {
-        // Fallback ke daftar mitra default FAANG bila server API tidak terjangkau
+        if (!mounted) return;
+        setPartners([]);
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -120,6 +118,10 @@ export default function MitraSection() {
       ))}
     </div>
   );
+
+  if (loading || partners.length === 0) {
+    return null;
+  }
 
   return (
     <section className="mb-5" aria-label="Mitra dan Kerja Sama CSR">
