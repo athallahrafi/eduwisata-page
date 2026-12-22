@@ -46,7 +46,7 @@ function buildPhotos(apiProduct, categoryType) {
   return unique.length > 0 ? unique : [imgLandscape1];
 }
 
-function buildPurchaseChannels(apiProduct) {
+function buildPurchaseChannels(apiProduct, outlets = null) {
   if (Array.isArray(apiProduct?.purchaseChannels) && apiProduct.purchaseChannels.length > 0) {
     return apiProduct.purchaseChannels.filter((ch) => ch?.label && ch?.href);
   }
@@ -56,19 +56,49 @@ function buildPurchaseChannels(apiProduct) {
     `Halo Eduwisata Belik Ayu, saya ingin menanyakan informasi pemesanan "${productName}".`,
   );
 
+  // If outlets were fetched from /api/v1/public/outlets, respect the exact CMS list (even if empty)
+  if (Array.isArray(outlets)) {
+    return outlets
+      .filter((item) => item && item.isActive !== false && item.name && item.url)
+      .map((item) => {
+        const rawHref = String(item.url).trim();
+        const isWa = item.brand === 'whatsapp' && rawHref.startsWith('https://wa.me/');
+        const href = isWa && !rawHref.includes('?') ? `${rawHref}?text=${waText}` : rawHref;
+        const external = /^https?:\/\//i.test(href);
+        return {
+          id: item.id || `${item.brand}-${item.name}`,
+          brand: item.brand || 'custom',
+          label: item.name,
+          icon: item.brand || 'custom',
+          logoUrl: typeof item.logoUrl === 'string' ? item.logoUrl.trim() : '',
+          href,
+          ariaLabel: isWa
+            ? `Pesan ${productName} via ${item.name}`
+            : item.brand === 'offline_store'
+              ? `Lihat ${item.name} untuk ${productName}`
+              : `Beli ${productName} di ${item.name}`,
+          external,
+        };
+      });
+  }
+
   const channels = [
     {
       id: 'whatsapp',
+      brand: 'whatsapp',
       label: 'WhatsApp',
       icon: 'whatsapp',
+      logoUrl: '',
       href: `https://wa.me/${OFFICIAL_WHATSAPP_NUMBER}?text=${waText}`,
       ariaLabel: `Pesan ${productName} via WhatsApp Resmi`,
       external: true,
     },
     {
       id: 'outlet',
+      brand: 'offline_store',
       label: 'Outlet Belik Ayu',
-      icon: 'store',
+      icon: 'offline_store',
+      logoUrl: '',
       href: '/alamat',
       ariaLabel: `Lihat Lokasi Outlet Resmi untuk ${productName}`,
       external: false,
@@ -78,8 +108,10 @@ function buildPurchaseChannels(apiProduct) {
   if (apiProduct?.shopeeUrl) {
     channels.push({
       id: 'shopee',
+      brand: 'shopee',
       label: 'Shopee',
-      icon: 'bag',
+      icon: 'shopee',
+      logoUrl: '',
       href: apiProduct.shopeeUrl,
       ariaLabel: `Beli ${productName} di Shopee`,
       external: true,
@@ -88,8 +120,10 @@ function buildPurchaseChannels(apiProduct) {
   if (apiProduct?.tokopediaUrl) {
     channels.push({
       id: 'tokopedia',
+      brand: 'tokopedia',
       label: 'Tokopedia',
-      icon: 'bag',
+      icon: 'tokopedia',
+      logoUrl: '',
       href: apiProduct.tokopediaUrl,
       ariaLabel: `Beli ${productName} di Tokopedia`,
       external: true,
@@ -229,7 +263,7 @@ function buildSpecRows(apiProduct) {
   return [];
 }
 
-export function normalizeProductDetail(apiProduct) {
+export function normalizeProductDetail(apiProduct, outlets = null) {
   if (!apiProduct) return null;
 
   const isFeatured = Boolean(apiProduct.isFeatured || apiProduct.featured);
@@ -256,7 +290,7 @@ export function normalizeProductDetail(apiProduct) {
     photos: buildPhotos(apiProduct, categoryType),
     infoStrip: buildInfoStrip(categoryType, apiProduct),
     specRows: buildSpecRows(apiProduct),
-    purchaseChannels: buildPurchaseChannels(apiProduct),
+    purchaseChannels: buildPurchaseChannels(apiProduct, outlets),
     description:
       apiProduct.description ||
       apiProduct.shortDescription ||

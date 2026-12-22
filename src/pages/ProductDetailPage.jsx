@@ -12,6 +12,7 @@ function ProductDetailPage() {
   const { slug } = useParams();
   const [rawProduct, setRawProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [outlets, setOutlets] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -21,12 +22,14 @@ function ProductDetailPage() {
       setLoading(true);
       setError('');
       try {
-        const [data, listData] = await Promise.all([
+        const [data, listData, outletsData] = await Promise.all([
           publicApi.getProductBySlug(slug),
           publicApi.getProducts({ limit: 8 }).catch(() => ({ items: [] })),
+          publicApi.getOutlets().catch(() => null),
         ]);
         if (!mounted) return;
         setRawProduct(data);
+        setOutlets(Array.isArray(outletsData?.items) ? outletsData.items : null);
         const others = (listData?.items || [])
           .filter((item) => item.slug !== slug && item.id !== data?.id)
           .slice(0, 5);
@@ -47,7 +50,10 @@ function ProductDetailPage() {
     };
   }, [slug]);
 
-  const detailProduct = useMemo(() => normalizeProductDetail(rawProduct), [rawProduct]);
+  const detailProduct = useMemo(
+    () => normalizeProductDetail(rawProduct, outlets),
+    [rawProduct, outlets],
+  );
 
   if (loading) {
     return (

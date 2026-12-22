@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SiteAppearanceProvider } from './context/SiteAppearanceContext.jsx';
 import { SiteTextProvider } from './context/SiteTextContext.jsx';
@@ -11,6 +11,9 @@ import ArticleDetailPage from './pages/ArticleDetailPage.jsx';
 import TentangPage from './pages/TentangPage.jsx';
 import AlamatPage from './pages/AlamatPage.jsx';
 import KemitraanPage from './pages/KemitraanPage.jsx';
+import MaintenancePage from './pages/MaintenancePage.jsx';
+import { onMaintenance } from './services/publicApi.js';
+import { getEnvMaintenanceConfig } from './utils/maintenance.js';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -21,6 +24,40 @@ function ScrollToTop() {
 }
 
 function App() {
+  const { pathname } = useLocation();
+  const envMaintenance = getEnvMaintenanceConfig();
+  const [runtimeMaintenance, setRuntimeMaintenance] = useState(null);
+
+  useEffect(() => {
+    if (envMaintenance.enabled) return undefined;
+    onMaintenance((info) => {
+      setRuntimeMaintenance(info || { message: '', estimate: '' });
+    });
+    return () => {
+      onMaintenance(null);
+    };
+  }, [envMaintenance.enabled]);
+
+  if (envMaintenance.enabled || runtimeMaintenance) {
+    return (
+      <MaintenancePage
+        message={runtimeMaintenance?.message || envMaintenance.message}
+        estimate={runtimeMaintenance?.estimate || envMaintenance.estimate}
+        isActiveMaintenance
+      />
+    );
+  }
+
+  if (pathname === '/maintenance' || pathname === '/maintenance/') {
+    return (
+      <MaintenancePage
+        message={envMaintenance.message}
+        estimate={envMaintenance.estimate}
+        isActiveMaintenance={false}
+      />
+    );
+  }
+
   return (
     <SiteAppearanceProvider>
       <SiteTextProvider>

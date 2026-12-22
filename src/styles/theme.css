@@ -2287,6 +2287,25 @@ button:focus-visible,
   color: var(--color-magenta);
 }
 
+.edu-pd-cta-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  border-radius: 4px;
+  background-color: #ffffff;
+  flex-shrink: 0;
+}
+
+.edu-pd-cta-brand-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 /* Section Bawah */
 .edu-pd-section {
   margin-top: 64px;

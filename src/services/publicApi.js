@@ -1,7 +1,13 @@
 import { createFetchError } from './fetchError.js'
+import { extractMaintenanceInfo, isMaintenanceErrorPayload } from '../utils/maintenance.js'
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:5000/api/v1'
+
+let maintenanceListener = null
+export const onMaintenance = (listener) => {
+  maintenanceListener = listener
+}
 
 async function fetchPublic(path) {
   let response
@@ -18,6 +24,9 @@ async function fetchPublic(path) {
   }
 
   if (!response.ok || json?.error) {
+    if (isMaintenanceErrorPayload(response.status, json) && maintenanceListener) {
+      maintenanceListener(extractMaintenanceInfo(json))
+    }
     throw new Error(json?.error?.message || `Gagal memuat data (${response.status})`)
   }
 
@@ -44,6 +53,7 @@ export const publicApi = {
   getPageTexts: () => fetchPublic('/public/page-texts'),
   getAppearance: () => fetchPublic('/public/appearance'),
   getPartners: () => fetchPublic('/public/partners'),
+  getOutlets: () => fetchPublic('/public/outlets'),
   getFooterSocials: () => fetchPublic('/public/footer-socials'),
 };
 
