@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import DOMPurify from 'dompurify';
 import Alert from 'react-bootstrap/Alert';
 import Badge from 'react-bootstrap/Badge';
 import Button from 'react-bootstrap/Button';
@@ -9,6 +8,7 @@ import { Link, useParams } from 'react-router-dom';
 import fallbackArticleImg from '../assets/Images/landscape2.jpeg';
 import BreadcrumbNav from '../components/BreadcrumbNav.jsx';
 import { formatDate, publicApi } from '../services/publicApi.js';
+import { sanitizeArticleContent } from '../utils/articleHtml.js';
 
 function ArticleDetailPage() {
   const { slug } = useParams();
@@ -108,9 +108,7 @@ function ArticleDetailPage() {
             <div
               className="article-full-content edu-prose"
               dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(article.content || '', {
-                  FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'],
-                }),
+                __html: sanitizeArticleContent(article.content || ''),
               }}
             />
 
