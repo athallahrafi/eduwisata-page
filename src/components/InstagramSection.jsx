@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
-import { fetchInstagramPosts } from '../services/instagramApi.js';
+import { fetchInstagramPosts, resolveInstagramMediaUrl } from '../services/instagramApi.js';
 import InstagramGrid from './InstagramGrid.jsx';
 
 const SKELETON_COUNT = 5;
@@ -71,7 +71,7 @@ export default function InstagramSection({ limit = 5 }) {
           <div className="edu-ig-profile-identity">
             {profile.avatarUrl ? (
               <img
-                src={profile.avatarUrl}
+                src={resolveInstagramMediaUrl(profile.avatarUrl)}
                 alt={`Avatar @${profile.username}`}
                 className="edu-ig-avatar"
               />

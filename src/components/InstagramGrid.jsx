@@ -1,3 +1,4 @@
+import { resolveInstagramMediaUrl } from '../services/instagramApi.js';
 import MediaBadge from './MediaBadge.jsx';
 
 export default function InstagramGrid({ posts = [] }) {
@@ -24,7 +25,7 @@ export default function InstagramGrid({ posts = [] }) {
             aria-label={captionText}
           >
             <img
-              src={post.imageUrl}
+              src={resolveInstagramMediaUrl(post.imageUrl)}
               alt={captionText}
               loading="lazy"
               decoding="async"

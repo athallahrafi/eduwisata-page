@@ -3,6 +3,15 @@ import { createFetchError } from './fetchError.js';
 const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
 const API_ROOT = rawBaseUrl.replace(/\/api\/v1$/, '');
 
+export function resolveInstagramMediaUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (trimmed.startsWith('/api/')) {
+    return `${API_ROOT}${trimmed}`;
+  }
+  return trimmed;
+}
+
 async function requestInstagramJson(path, fallbackMessage) {
   let response;
   try {
